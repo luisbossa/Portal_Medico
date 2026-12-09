@@ -1,0 +1,46 @@
+    <div class="auth__card">
+      <a class="auth__brand" href="/">
+        <img src="<%= asset('/img/ccss-logo.png') %>" alt="" width="56" height="56">
+        <span><%= site.nombre %></span>
+      </a>
+
+      <h1>Panel de administración</h1>
+
+<% if (notice) { -%>
+      <div class="flash flash--success" role="status"><%- icon('i-check') %><p><%= notice %></p></div>
+<% } -%>
+<% if (error) { -%>
+      <div class="flash flash--error" role="alert"><%- icon('i-alert') %><p><%= error %></p></div>
+<% } -%>
+<% if (typeof flash !== 'undefined' && flash) { -%>
+      <div class="flash flash--<%= flash.type === 'error' ? 'error' : 'success' %>" role="status"><%- icon(flash.type === 'error' ? 'i-alert' : 'i-check') %><p><%= flash.message %></p></div>
+<% } -%>
+
+      <form class="auth__form" action="/admin/login" method="post" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="next" value="<%= next %>">
+
+        <div class="field">
+          <label for="usuario">Usuario</label>
+          <div class="field__control">
+            <%- icon('i-user') %>
+            <input id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required value="<%= usuario %>"<%= usuario ? '' : ' autofocus' %>>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="clave">Contraseña</label>
+          <div class="field__control">
+            <%- icon('i-lock') %>
+            <input id="clave" name="clave" type="password" autocomplete="current-password" required<%= usuario ? ' autofocus' : '' %>>
+            <button type="button" class="field__toggle" data-toggle-password="clave" aria-label="Mostrar contraseña" aria-pressed="false"><%- icon('i-eye') %></button>
+          </div>
+        </div>
+
+        <button class="btn btn--primary auth__submit" type="submit">Entrar <%- icon('i-arrow') %></button>
+      </form>
+
+      <a class="auth__back" href="/"><%- icon('i-arrow') %>Volver al portal</a>
+    </div>
+
+    <script src="<%= asset('/js/admin.js') %>" defer></script>

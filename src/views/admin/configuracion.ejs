@@ -1,0 +1,58 @@
+      <%- include('../partials/admin/page-head', {
+        heading: 'Configuración'
+      }) %>
+
+      <form class="a-card a-form" action="/admin/configuracion" method="post" data-theme-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="a-card__head">
+          <h2 class="a-card__title"><%- icon('i-palette') %>Tema del portal</h2>
+          <p>Elige un color y su tonalidad.</p>
+        </div>
+
+<% if (error) { -%>
+        <p class="field__error"><%= error %></p>
+<% } -%>
+
+        <div class="theme-picker" role="radiogroup" aria-label="Tema del portal">
+<% temas.forEach((familia) => {
+     // Tono que muestra la tarjeta: el guardado si es de esta familia; si no, el medio
+     const activo = familia.tonos.find((t) => t.id === tema) || familia.tonos[1];
+     const esActual = familia.tonos.some((t) => t.id === tema);
+     const [fondo, principal, acento] = activo.muestra;
+-%>
+          <div class="theme-option" data-theme-option style="--t-page: <%= fondo %>; --t-primary: <%= principal %>; --t-accent: <%= acento %>;">
+            <%# La miniatura también elige el tono que muestra %>
+            <label class="theme-option__preview" for="tema-<%= activo.id %>" aria-hidden="true" data-theme-preview>
+              <span class="theme-option__bar"><i></i><i></i><i></i></span>
+              <span class="theme-option__body">
+                <span class="theme-option__card"><b></b><em></em><em></em></span>
+                <span class="theme-option__btn"></span>
+              </span>
+            </label>
+            <div class="theme-option__info">
+              <span class="theme-option__name">
+                <%= familia.nombre %>
+                <span class="theme-option__badge"<%= esActual ? '' : ' hidden' %>>Actual</span>
+              </span>
+              <div class="theme-option__tones">
+<% familia.tonos.forEach((t) => { -%>
+                <label class="tone" title="<%= t.tono %>" style="--tone: <%= t.muestra[0] %>;">
+                  <input type="radio" name="tema" id="tema-<%= t.id %>" value="<%= t.id %>"
+                         data-page="<%= t.muestra[0] %>" data-primary="<%= t.muestra[1] %>" data-accent="<%= t.muestra[2] %>" data-tone="<%= t.tono %>"
+                         aria-label="<%= familia.nombre %>, tono <%= t.tono.toLowerCase() %>"<%= t.id === tema ? ' checked' : '' %>>
+                  <span class="tone__dot" aria-hidden="true"></span>
+                </label>
+<% }) -%>
+                <span class="theme-option__tone" data-theme-tone><%= activo.tono %></span>
+              </div>
+            </div>
+            <span class="theme-option__check" aria-hidden="true"><%- icon('i-check') %></span>
+          </div>
+<% }) -%>
+        </div>
+
+        <div class="a-actions">
+          <button class="btn btn--primary" type="submit" data-theme-save>Guardar tema</button>
+          <a class="btn btn--ghost" href="/admin">Cancelar</a>
+        </div>
+      </form>

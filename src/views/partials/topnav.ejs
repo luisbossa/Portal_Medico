@@ -1,0 +1,35 @@
+<%
+  const tabs = [
+    { key: 'protocolos', href: '/', label: 'Protocolos', icono: 'i-file' },
+    { key: 'enlaces', href: '/enlaces', label: 'Enlaces', icono: 'i-link' }
+  ];
+-%>
+  <!-- ===================== Barra superior: logo + pestañas ===================== -->
+  <header class="topnav">
+    <a class="topnav__brand" href="/" aria-label="<%= site.nombre %>, protocolos">
+      <img class="topnav__mark" src="<%= asset('/img/ccss-logo.png') %>" alt="" width="42" height="42">
+      <span><%= site.nombre %></span>
+    </a>
+
+    <nav class="tabs" aria-label="Secciones del portal">
+<% tabs.forEach((tab) => { const active = tab.key === currentPage; -%>
+      <a class="tabs__link<%= active ? ' is-active' : '' %>" href="<%= tab.href %>"<%- active ? ' aria-current="page"' : '' %>><% if (active) { %><span class="tabs__pill" aria-hidden="true"></span><% } %><%- icon(tab.icono) %><span><%= tab.label %></span></a>
+<% }) -%>
+    </nav>
+
+    <div class="topnav__end">
+      <button class="mode-toggle" type="button" data-mode-toggle aria-pressed="false" aria-label="Modo oscuro" title="Cambiar a modo oscuro">
+        <%- icon('i-moon', 'mode-toggle__moon') %><%- icon('i-sun', 'mode-toggle__sun') %>
+      </button>
+      <%# Sin JavaScript lleva a la página de acceso; con JavaScript abre la ventana emergente %>
+      <a class="topnav__login" href="/admin/login" data-login-open aria-haspopup="dialog">
+        <%- icon('i-lock') %><span>Ingresar</span>
+      </a>
+      <%# Expediente Digital Único en Salud (sitio externo, en otra pestaña) %>
+      <a class="topnav__edus" href="<%= site.edusUrl %>" target="_blank" rel="noopener" aria-label="Ir al EDUS (se abre en otra pestaña)">
+        <span>EDUS</span><%- icon('i-arrow-ur') %>
+      </a>
+    </div>
+  </header>
+
+  <%- include('login-modal') %>

@@ -1,0 +1,90 @@
+      <%- include('../partials/admin/page-head', {
+        heading: 'Mi cuenta'
+      }) %>
+
+      <div class="account">
+        <%# Columna izquierda: datos de la cuenta %>
+        <aside class="account__side">
+          <section class="a-card account-profile">
+            <div class="account-profile__top">
+              <span class="account-profile__avatar" aria-hidden="true"><%= usuario.charAt(0).toUpperCase() %></span>
+              <div>
+                <h2><%= usuario %></h2>
+                <p>Administrador del portal</p>
+              </div>
+            </div>
+            <dl class="account-profile__list">
+              <div>
+                <dt><%- icon('i-shield') %>Permisos</dt>
+                <dd>Protocolos, categorías y enlaces</dd>
+              </div>
+<% if (inicioSesion) { -%>
+              <div>
+                <dt><%- icon('i-user') %>Sesión iniciada</dt>
+                <dd><%= inicioSesion %></dd>
+              </div>
+<% } -%>
+            </dl>
+          </section>
+        </aside>
+
+        <%# Columna derecha: formulario de cambio de contraseña %>
+        <form class="a-card a-form account__form" action="/admin/cuenta" method="post" novalidate data-password-form>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <%# Usuario oculto: ayuda al gestor de contraseñas del navegador a guardar la nueva %>
+          <input class="visually-hidden" type="text" name="usuario" value="<%= usuario %>" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+          <h2 class="a-card__title"><%- icon('i-key') %>Cambiar contraseña</h2>
+
+          <div class="field<%= errors.actual ? ' has-error' : '' %>">
+            <label for="actual">Contraseña actual</label>
+            <div class="field__control">
+              <%- icon('i-lock') %>
+              <input id="actual" name="actual" type="password" autocomplete="current-password" required>
+              <button type="button" class="field__toggle" data-toggle-password="actual" aria-label="Mostrar contraseña" aria-pressed="false"><%- icon('i-eye') %></button>
+            </div>
+<% if (errors.actual) { %>            <p class="field__error"><%= errors.actual %></p>
+<% } -%>
+          </div>
+
+          <div class="account__divider" role="presentation"></div>
+
+          <div class="field<%= errors.nueva ? ' has-error' : '' %>">
+            <label for="nueva">Nueva contraseña</label>
+            <div class="field__control">
+              <%- icon('i-key') %>
+              <input id="nueva" name="nueva" type="password" autocomplete="new-password" minlength="<%= minLength %>" required data-password-new aria-describedby="pwStrength pwRules">
+              <button type="button" class="field__toggle" data-toggle-password="nueva" aria-label="Mostrar contraseña" aria-pressed="false"><%- icon('i-eye') %></button>
+            </div>
+<% if (errors.nueva) { %>            <p class="field__error"><%= errors.nueva %></p>
+<% } -%>
+            <div class="pw-meter" id="pwStrength" data-level="0" data-password-meter>
+              <span class="pw-meter__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="pw-meter__label" data-password-label>Seguridad de la contraseña</span>
+            </div>
+          </div>
+
+          <ul class="pw-rules" id="pwRules" aria-label="Recomendaciones para la contraseña">
+            <li data-rule="length"><%- icon('i-check') %>Al menos <%= minLength %> caracteres</li>
+            <li data-rule="case"><%- icon('i-check') %>Mayúsculas y minúsculas</li>
+            <li data-rule="number"><%- icon('i-check') %>Al menos un número</li>
+            <li data-rule="symbol"><%- icon('i-check') %>Un símbolo (! ? # @)</li>
+          </ul>
+
+          <div class="field<%= errors.confirmar ? ' has-error' : '' %>">
+            <label for="confirmar">Repite la nueva contraseña</label>
+            <div class="field__control">
+              <%- icon('i-key') %>
+              <input id="confirmar" name="confirmar" type="password" autocomplete="new-password" required data-password-confirm>
+              <button type="button" class="field__toggle" data-toggle-password="confirmar" aria-label="Mostrar contraseña" aria-pressed="false"><%- icon('i-eye') %></button>
+            </div>
+<% if (errors.confirmar) { %>            <p class="field__error"><%= errors.confirmar %></p>
+<% } else { %>            <p class="field__match" data-password-match hidden></p>
+<% } -%>
+          </div>
+
+          <div class="a-actions">
+            <button class="btn btn--primary" type="submit">Guardar contraseña</button>
+            <a class="btn btn--ghost" href="/admin">Cancelar</a>
+          </div>
+        </form>
+      </div>

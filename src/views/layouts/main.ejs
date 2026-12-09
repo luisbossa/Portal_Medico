@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="<%= tema %>">
+<head>
+  <%- include('../partials/head') %>
+</head>
+<body>
+  <%- include('../partials/icons') %>
+
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <%- include('../partials/topnav') %>
+
+  <!-- ===================== Panel principal ===================== -->
+  <div class="shell">
+    <main class="shell__inner" id="contenido">
+      <%- body %>
+
+      <%- include('../partials/footer') %>
+    </main>
+  </div>
+
+  <button class="to-top" id="toTop" type="button" aria-label="Volver arriba">
+    <%- icon('i-arrow-up') %>
+  </button>
+
+  <script src="<%= asset('/js/motion.js') %>" defer></script>
+  <script src="<%= asset('/js/main.js') %>" defer></script>
+</body>
+</html>

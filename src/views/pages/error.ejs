@@ -1,0 +1,13 @@
+      <section class="panel" aria-labelledby="t-error">
+        <%- include('../partials/page-head', {
+          id: 't-error',
+          heading: 'Algo salió mal'
+        }) %>
+        <p class="page-note">No se pudo cargar la página (error <%= status %>). Inténtalo de nuevo en unos segundos.</p>
+        <div class="card__actions">
+          <a class="btn btn--primary" href="/">Ver protocolos <%- icon('i-arrow') %></a>
+        </div>
+<% if (detail) { -%>
+        <pre class="error-detail"><%= detail %></pre>
+<% } -%>
+      </section>

@@ -1,0 +1,136 @@
+      <h1 class="visually-hidden">Resumen</h1>
+
+      <div class="dash">
+        <%# Indicadores %>
+        <ul class="dash__kpis">
+          <li class="kpi">
+            <span class="kpi__icon"><%- icon('i-file') %></span>
+            <span class="kpi__body">
+              <span class="kpi__label">Protocolos</span>
+              <strong class="kpi__value"><%= stats.protocolos %></strong>
+            </span>
+          </li>
+          <li class="kpi">
+            <span class="kpi__icon"><%- icon('i-folder') %></span>
+            <span class="kpi__body">
+              <span class="kpi__label">Documentos cargados</span>
+              <strong class="kpi__value"><%= stats.cargados %> <small>/ <%= stats.documentos %></small></strong>
+            </span>
+          </li>
+          <li class="kpi">
+            <span class="kpi__icon"><%- icon(stats.pendientes ? 'i-alert' : 'i-check') %></span>
+            <span class="kpi__body">
+              <span class="kpi__label">Sin cargar</span>
+              <strong class="kpi__value"><%= stats.pendientes %></strong>
+            </span>
+          </li>
+          <li class="kpi">
+            <span class="kpi__icon"><%- icon('i-grid') %></span>
+            <span class="kpi__body">
+              <span class="kpi__label">Categorías y enlaces</span>
+              <strong class="kpi__value"><%= stats.categorias %> <small>/ <%= stats.enlaces %></small></strong>
+            </span>
+          </li>
+        </ul>
+
+        <%# Estado del contenido %>
+        <section class="dash__card dash__state" aria-labelledby="dash-state">
+          <header class="dash__head"><h2 id="dash-state">Estado del contenido</h2></header>
+
+          <div class="state">
+            <span class="state__ring" style="--p: <%= estado.avance %>" role="img" aria-label="<%= estado.avance %>% de protocolos completos">
+              <strong><%= estado.avance %>%</strong>
+            </span>
+            <span class="state__text">
+              <strong><%= estado.completos %> de <%= estado.total %></strong>
+              <span>protocolos con todos sus documentos cargados</span>
+            </span>
+          </div>
+
+          <ul class="state__list">
+<% estado.revisar.forEach((r) => { -%>
+            <li>
+              <a href="<%= r.href %>"><%= r.texto %></a>
+              <span class="state__n<%= r.n ? ' is-on' : '' %>"><%= r.n %></span>
+            </li>
+<% }) -%>
+          </ul>
+
+          <dl class="state__types">
+<% estado.tipos.forEach((t) => { -%>
+            <div><dt><%= t.nombre %></dt><dd><%= t.n %></dd></div>
+<% }) -%>
+          </dl>
+        </section>
+
+        <%# Documentos sin cargar %>
+        <section class="dash__card dash__pend" aria-labelledby="dash-pend">
+          <header class="dash__head">
+            <h2 id="dash-pend">Documentos sin cargar</h2>
+<% if (pendientes.length) { -%>
+            <span class="dash__count"><%= plural(pendientes.length, 'protocolo', 'protocolos') %></span>
+<% } -%>
+          </header>
+<% if (pendientes.length) { -%>
+          <ul class="dash__scroll pend-list">
+<% pendientes.forEach((p) => {
+     const editar = `/admin/protocolos/${encodeURIComponent(p.id)}/editar`;
+-%>
+            <li>
+              <a class="pend" href="<%= editar %>" title="Completar documentos">
+                <span class="pend__icon"><%- icon(p.categoriaInfo ? p.categoriaInfo.icono : 'i-file') %></span>
+                <span class="pend__main">
+                  <span class="pend__title"><%= p.titulo %></span>
+                  <span class="pend__sub"><%= p.categoriaInfo ? p.categoriaInfo.nombre : 'Sin categoría' %></span>
+                </span>
+                <span class="pend__count" title="Documentos sin cargar"><b><%= p.sinCargar %></b>/<%= p.recursos.length %></span>
+                <span class="pend__go" aria-hidden="true"><%- icon('i-pencil') %></span>
+              </a>
+            </li>
+<% }) -%>
+          </ul>
+<% } else { -%>
+          <div class="dash__done"><%- icon('i-check') %><p>Todos los documentos tienen su dirección.</p></div>
+<% } -%>
+        </section>
+
+        <%# Acciones rápidas y últimos cambios %>
+        <div class="dash__side">
+          <section class="dash__card dash__quick" aria-labelledby="dash-quick">
+            <header class="dash__head"><h2 id="dash-quick">Acciones rápidas</h2></header>
+            <div class="a-quick a-quick--stack">
+              <a class="a-quick__item" href="/admin/protocolos/nuevo">
+                <span class="a-quick__icon"><%- icon('i-file') %></span>
+                <span class="a-quick__text"><strong>Nuevo protocolo</strong></span>
+                <span class="a-quick__add" aria-hidden="true"><%- icon('i-plus') %></span>
+              </a>
+              <a class="a-quick__item" href="/admin/categorias/nueva">
+                <span class="a-quick__icon"><%- icon('i-folder') %></span>
+                <span class="a-quick__text"><strong>Nueva categoría</strong></span>
+                <span class="a-quick__add" aria-hidden="true"><%- icon('i-plus') %></span>
+              </a>
+              <a class="a-quick__item" href="/admin/enlaces/nuevo">
+                <span class="a-quick__icon"><%- icon('i-link') %></span>
+                <span class="a-quick__text"><strong>Nuevo enlace</strong></span>
+                <span class="a-quick__add" aria-hidden="true"><%- icon('i-plus') %></span>
+              </a>
+            </div>
+          </section>
+
+          <section class="dash__card dash__recent" aria-labelledby="dash-recent">
+            <header class="dash__head"><h2 id="dash-recent">Últimos cambios</h2></header>
+<% if (ultimos.length) { -%>
+            <ul class="dash__scroll recent-list">
+<% ultimos.forEach((p) => { -%>
+              <li class="recent">
+                <a class="recent__title" href="/admin/protocolos/<%= encodeURIComponent(p.id) %>/editar"><%= p.titulo %></a>
+                <span class="recent__meta"><%= p.nuevo ? 'Creado' : 'Editado' %> <%= p.cuando %></span>
+              </li>
+<% }) -%>
+            </ul>
+<% } else { -%>
+            <p class="dash__empty">Aquí aparecerán los protocolos que se creen o editen.</p>
+<% } -%>
+          </section>
+        </div>
+      </div>

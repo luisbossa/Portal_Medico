@@ -1,0 +1,5 @@
+<%# Botón de eliminar con confirmación. Uso: include(..., { action, nombre, label }) -%>
+<form class="inline-form" action="<%= action %>" method="post" data-confirm="¿Eliminar <%= nombre %>? Esta acción no se puede deshacer.">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <button type="submit" class="icon-btn icon-btn--danger" title="Eliminar" aria-label="Eliminar <%= nombre %>"><%- icon('i-trash') %><% if (typeof label !== 'undefined' && label) { %><span><%= label %></span><% } %></button>
+</form>

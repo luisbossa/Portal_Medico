@@ -1,0 +1,71 @@
+      <%- include('../../partials/admin/page-head', {
+        heading: 'Protocolos',
+        action: { href: '/admin/protocolos/nuevo' + (filtros.categoria ? '?categoria=' + encodeURIComponent(filtros.categoria) : ''), label: 'Nuevo protocolo' }
+      }) %>
+
+      <div class="a-card a-card--flush">
+        <%# Filtra mientras se escribe o se elige (admin.js); sin JavaScript, Enter envía el formulario %>
+        <form class="a-toolbar" action="/admin/protocolos" method="get" role="search" data-live-filter>
+          <div class="a-search">
+            <%- icon('i-search') %>
+            <label class="visually-hidden" for="q">Buscar protocolo</label>
+            <input id="q" name="q" type="search" placeholder="Buscar por nombre, sigla o identificador…" value="<%= filtros.q %>">
+          </div>
+          <label class="visually-hidden" for="categoria">Categoría</label>
+          <select id="categoria" name="categoria">
+            <option value="">Todas las categorías</option>
+<% categorias.forEach((c) => { -%>
+            <option value="<%= c.id %>"<%= c.id === filtros.categoria ? ' selected' : '' %>><%= c.nombre %> (<%= c.total %>)</option>
+<% }) -%>
+          </select>
+          <span data-live-part="clear">
+<% if (filtros.q || filtros.categoria) { -%>
+            <a class="a-toolbar__clear" href="/admin/protocolos">Quitar filtros</a>
+<% } -%>
+          </span>
+        </form>
+
+        <div data-live-part="results">
+
+<% if (protocolos.length) { -%>
+        <div class="a-table-wrap a-table-wrap--scroll" style="--scroll-offset: 385px">
+          <table class="a-table a-table--compact">
+            <thead>
+              <tr><th>Protocolo</th><th>Categoría</th><th>Documentos</th><th><span class="visually-hidden">Acciones</span></th></tr>
+            </thead>
+            <tbody>
+<% protocolos.forEach((p) => {
+     const cat = porCategoria[p.categoria];
+     const pendientes = p.recursos.filter((r) => r.url === '#').length;
+     const tieneGuia = p.recursos.some((r) => r.tipo === 'protocolo');
+-%>
+              <tr>
+                <td>
+                  <a class="a-table__title" href="/admin/protocolos/<%= encodeURIComponent(p.id) %>/editar"><%= p.titulo %></a>
+                  <span class="a-table__sub"><%= p.id %></span>
+                </td>
+                <td><% if (cat) { %><span class="chip" data-color="<%= cat.color %>"><%= cat.nombre %></span><% } %></td>
+                <td>
+                  <span class="a-table__num"><%= p.recursos.length %></span>
+<% if (pendientes) { -%>
+                  <span class="badge badge--warn" title="Documentos sin dirección"><%= pendientes %> sin cargar</span>
+<% } -%>
+<% if (!tieneGuia) { -%>
+                  <span class="badge" title="No tiene ningún PDF para el botón Abrir guía">Sin guía</span>
+<% } -%>
+                </td>
+                <td class="a-table__actions">
+                  <a class="icon-btn" href="/admin/protocolos/<%= encodeURIComponent(p.id) %>/editar" title="Editar" aria-label="Editar <%= p.titulo %>"><%- icon('i-pencil') %></a>
+                  <%- include('../../partials/admin/delete-form', { action: `/admin/protocolos/${encodeURIComponent(p.id)}/eliminar`, nombre: p.titulo }) %>
+                </td>
+              </tr>
+<% }) -%>
+            </tbody>
+          </table>
+        </div>
+        <p class="a-card__foot"><%= plural(protocolos.length, 'protocolo', 'protocolos') %></p>
+<% } else { -%>
+        <div class="a-empty"><%- icon('i-search') %><p>No hay protocolos que coincidan con el filtro.</p></div>
+<% } -%>
+        </div>
+      </div>

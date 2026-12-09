@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="<%= tema %>">
+<head>
+  <%- include('../partials/head', { title: `${title} — Administración` }) %>
+  <link rel="stylesheet" href="<%= asset('/css/admin.css') %>">
+</head>
+<body class="auth">
+  <%- include('../partials/icons') %>
+  <main class="auth__main" id="contenido">
+    <%- body %>
+  </main>
+</body>
+</html>

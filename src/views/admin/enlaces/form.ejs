@@ -1,0 +1,73 @@
+<%
+  const isCreate = mode === 'create';
+  const action = isCreate ? '/admin/enlaces' : `/admin/enlaces/${values.id}`;
+-%>
+      <%- include('../../partials/admin/page-head', {
+        heading: isCreate ? 'Nuevo enlace' : values.titulo || 'Editar enlace',
+        back: { href: '/admin/enlaces', label: 'Enlaces' }
+      }) %>
+
+      <form class="a-form a-form--split" action="<%= action %>" method="post" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="a-form__main">
+          <section class="a-card">
+            <h2 class="a-card__title"><%- icon('i-link') %>Datos del enlace</h2>
+
+            <div class="field<%= errors.titulo ? ' has-error' : '' %>">
+              <label for="titulo">Nombre</label>
+              <input id="titulo" name="titulo" type="text" maxlength="80" required value="<%= values.titulo %>" placeholder="EDUS">
+<% if (errors.titulo) { %>              <p class="field__error"><%= errors.titulo %></p>
+<% } -%>
+            </div>
+
+            <div class="field<%= errors.descripcion ? ' has-error' : '' %>">
+              <label for="descripcion">Descripción <span class="field__optional">opcional</span></label>
+              <textarea id="descripcion" name="descripcion" rows="2" maxlength="300"><%= values.descripcion %></textarea>
+<% if (errors.descripcion) { %>              <p class="field__error"><%= errors.descripcion %></p>
+<% } -%>
+            </div>
+
+            <div class="field<%= errors.url ? ' has-error' : '' %>">
+              <label for="url">Dirección</label>
+              <input id="url" name="url" type="url" maxlength="500" required value="<%= values.url %>" placeholder="https://…" autocapitalize="none" spellcheck="false">
+<% if (errors.url) { %>              <p class="field__error"><%= errors.url %></p>
+<% } else { %>              <p class="field__hint">Escribe <code>#</code> si aún no la tienes: el portal avisará que no está configurado.</p>
+<% } -%>
+            </div>
+
+            <div class="field<%= errors.boton ? ' has-error' : '' %>">
+              <label for="boton">Texto del botón</label>
+              <input id="boton" name="boton" type="text" maxlength="40" value="<%= values.boton %>" placeholder="Abrir sitio">
+<% if (errors.boton) { %>              <p class="field__error"><%= errors.boton %></p>
+<% } -%>
+            </div>
+
+            <%- include('../../partials/admin/icon-picker', { name: 'icono', value: values.icono, error: errors.icono }) %>
+          </section>
+        </div>
+
+        <aside class="a-form__side">
+          <section class="a-card">
+            <h2 class="a-card__title">Publicación</h2>
+            <div class="a-actions a-actions--stack">
+              <button class="btn btn--primary" type="submit"><%= isCreate ? 'Crear enlace' : 'Guardar cambios' %></button>
+              <a class="btn btn--ghost" href="/admin/enlaces">Cancelar</a>
+            </div>
+          </section>
+
+<% if (!isCreate) { -%>
+          <section class="a-card a-card--danger">
+            <h2 class="a-card__title">Eliminar</h2>
+            <p>Se quita de la página Enlaces.</p>
+            <button class="btn btn--danger btn--sm" type="submit" form="delete-form"><%- icon('i-trash') %>Eliminar enlace</button>
+          </section>
+<% } -%>
+        </aside>
+      </form>
+
+<% if (!isCreate) { -%>
+      <form id="delete-form" action="/admin/enlaces/<%= values.id %>/eliminar" method="post" data-confirm="¿Eliminar el enlace <%= values.titulo %>?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      </form>
+<% } -%>

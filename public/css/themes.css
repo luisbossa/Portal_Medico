@@ -1,0 +1,300 @@
+/* ==========================================================================
+   TEMAS
+   Cada tema redefine los colores de marca de base.css (el predeterminado,
+   «Océano», está allí). El tema activo se elige en el panel de
+   administración y se aplica con <html data-theme="…">.
+   Para agregar un tema: un bloque aquí y una entrada en TEMAS
+   (src/config/catalogos.js).
+   ========================================================================== */
+
+/* Índigo: violeta azulado con acento rosa */
+:root[data-theme|="indigo"] {
+  --c-page: #4338ca;
+  --c-primary: #4f46e5;
+  --c-primary-dark: #3730a3;
+  --c-primary-darker: #312e81;
+  --c-primary-soft: #e0e7ff;
+  --c-primary-light: #c7d2fe;
+  --c-primary-tint: #dde3fb;
+  --c-primary-pressed: #e0e7ff;
+  --c-glow: #818cf8;
+  --c-accent: #db2777;
+  --c-accent-dark: #be185d;
+  --c-highlight: #f9a8d4;
+  --c-ink: #1e1b4b;
+  --rgb-primary: 79, 70, 229;
+  --rgb-primary-dark: 55, 48, 163;
+  --rgb-glow: 165, 180, 252;
+  --rgb-accent: 219, 39, 119;
+  --rgb-ink: 30, 27, 75;
+  --rgb-shadow: 25, 20, 80;
+  --rgb-shadow-deep: 20, 16, 60;
+}
+
+/* Grafito: gris pizarra sobrio con acento cian */
+:root[data-theme|="grafito"] {
+  --c-page: #334155;
+  --c-primary: #475569;
+  --c-primary-dark: #1e293b;
+  --c-primary-darker: #0f172a;
+  --c-primary-soft: #f1f5f9;
+  --c-primary-light: #cbd5e1;
+  --c-primary-tint: #e2e8f0;
+  --c-primary-pressed: #e2e8f0;
+  --c-glow: #64748b;
+  --c-accent: #0891b2;
+  --c-accent-dark: #0e7490;
+  --c-highlight: #67e8f9;
+  --c-ink: #0f172a;
+  --rgb-primary: 71, 85, 105;
+  --rgb-primary-dark: 30, 41, 59;
+  --rgb-glow: 148, 163, 184;
+  --rgb-accent: 8, 145, 178;
+  --rgb-ink: 15, 23, 42;
+  --rgb-shadow: 15, 23, 42;
+  --rgb-shadow-deep: 2, 6, 23;
+}
+
+/* Vino: borgoña elegante con acento dorado */
+:root[data-theme|="vino"] {
+  --c-page: #9f1239;
+  --c-primary: #be123c;
+  --c-primary-dark: #881337;
+  --c-primary-darker: #6b0f2a;
+  --c-primary-soft: #ffe4e6;
+  --c-primary-light: #fecdd3;
+  --c-primary-tint: #fbd9de;
+  --c-primary-pressed: #ffe4e6;
+  --c-glow: #fb7185;
+  --c-accent: #ca8a04;
+  --c-accent-dark: #a16207;
+  --c-highlight: #fcd34d;
+  --c-ink: #3b0a1a;
+  --rgb-primary: 190, 18, 60;
+  --rgb-primary-dark: 136, 19, 55;
+  --rgb-glow: 253, 164, 175;
+  --rgb-accent: 202, 138, 4;
+  --rgb-ink: 59, 10, 26;
+  --rgb-shadow: 60, 8, 24;
+  --rgb-shadow-deep: 45, 5, 18;
+}
+
+/* Esmeralda: verde clínico con acento ámbar */
+:root[data-theme|="esmeralda"] {
+  --c-page: #09735c;
+  --c-primary: #0b7d64;
+  --c-primary-dark: #065f46;
+  --c-primary-darker: #064e3b;
+  --c-primary-soft: #d1fae5;
+  --c-primary-light: #a7f3d0;
+  --c-primary-tint: #cdeee3;
+  --c-primary-pressed: #d1f0e6;
+  --c-glow: #34d399;
+  --c-accent: #d97706;
+  --c-accent-dark: #b45309;
+  --c-highlight: #fbbf24;
+  --c-ink: #0f2e27;
+  --rgb-primary: 11, 125, 100;
+  --rgb-primary-dark: 6, 95, 70;
+  --rgb-glow: 110, 231, 183;
+  --rgb-accent: 217, 119, 6;
+  --rgb-ink: 15, 46, 39;
+  --rgb-shadow: 2, 45, 36;
+  --rgb-shadow-deep: 3, 34, 27;
+}
+
+/* ---------- Tonalidades ----------
+   Cada tema tiene tres tonos: claro, medio (el bloque de la familia) y oscuro.
+   El tono solo cambia el fondo y el color principal; acento y colores suaves
+   son los de su familia. Generado a partir de los mismos colores que TEMAS. */
+
+:root[data-theme="oceano-claro"] {
+  --c-page: #0284c7;
+  --c-primary: #0284c7;
+  --c-primary-dark: #0369a1;
+  --c-primary-darker: #075985;
+  --c-glow: #7dd3fc;
+  --rgb-primary: 2, 132, 199;
+  --rgb-primary-dark: 3, 105, 161;
+  --rgb-glow: 125, 211, 252;
+}
+
+:root[data-theme="oceano-oscuro"] {
+  --c-page: #1e3a8a;
+  --c-primary: #1d4ed8;
+  --c-primary-dark: #1e40af;
+  --c-primary-darker: #172554;
+  --c-glow: #60a5fa;
+  --rgb-primary: 29, 78, 216;
+  --rgb-primary-dark: 30, 64, 175;
+  --rgb-glow: 96, 165, 250;
+}
+
+:root[data-theme="indigo-claro"] {
+  --c-page: #6366f1;
+  --c-primary: #5b5bf0;
+  --c-primary-dark: #4f46e5;
+  --c-primary-darker: #4338ca;
+  --c-glow: #a5b4fc;
+  --rgb-primary: 91, 91, 240;
+  --rgb-primary-dark: 79, 70, 229;
+  --rgb-glow: 165, 180, 252;
+}
+
+:root[data-theme="indigo-oscuro"] {
+  --c-page: #312e81;
+  --c-primary: #4338ca;
+  --c-primary-dark: #3730a3;
+  --c-primary-darker: #1e1b4b;
+  --c-glow: #6366f1;
+  --rgb-primary: 67, 56, 202;
+  --rgb-primary-dark: 55, 48, 163;
+  --rgb-glow: 99, 102, 241;
+}
+
+:root[data-theme="grafito-claro"] {
+  --c-page: #64748b;
+  --c-primary: #5b6b82;
+  --c-primary-dark: #475569;
+  --c-primary-darker: #334155;
+  --c-glow: #94a3b8;
+  --rgb-primary: 91, 107, 130;
+  --rgb-primary-dark: 71, 85, 105;
+  --rgb-glow: 148, 163, 184;
+}
+
+:root[data-theme="grafito-oscuro"] {
+  --c-page: #1e293b;
+  --c-primary: #334155;
+  --c-primary-dark: #0f172a;
+  --c-primary-darker: #020617;
+  --c-glow: #475569;
+  --rgb-primary: 51, 65, 85;
+  --rgb-primary-dark: 15, 23, 42;
+  --rgb-glow: 71, 85, 105;
+}
+
+:root[data-theme="vino-claro"] {
+  --c-page: #e11d48;
+  --c-primary: #e11d48;
+  --c-primary-dark: #be123c;
+  --c-primary-darker: #9f1239;
+  --c-glow: #fda4af;
+  --rgb-primary: 225, 29, 72;
+  --rgb-primary-dark: 190, 18, 60;
+  --rgb-glow: 253, 164, 175;
+}
+
+:root[data-theme="vino-oscuro"] {
+  --c-page: #881337;
+  --c-primary: #9f1239;
+  --c-primary-dark: #6b0f2a;
+  --c-primary-darker: #4c0519;
+  --c-glow: #e11d48;
+  --rgb-primary: 159, 18, 57;
+  --rgb-primary-dark: 107, 15, 42;
+  --rgb-glow: 225, 29, 72;
+}
+
+:root[data-theme="esmeralda-claro"] {
+  --c-page: #0a8463;
+  --c-primary: #0a8463;
+  --c-primary-dark: #047857;
+  --c-primary-darker: #065f46;
+  --c-glow: #6ee7b7;
+  --rgb-primary: 10, 132, 99;
+  --rgb-primary-dark: 4, 120, 87;
+  --rgb-glow: 110, 231, 183;
+}
+
+:root[data-theme="esmeralda-oscuro"] {
+  --c-page: #064e3b;
+  --c-primary: #047857;
+  --c-primary-dark: #065f46;
+  --c-primary-darker: #022c22;
+  --c-glow: #10b981;
+  --rgb-primary: 4, 120, 87;
+  --rgb-primary-dark: 6, 95, 70;
+  --rgb-glow: 16, 185, 129;
+}
+
+/* ---------- Modo oscuro ----------
+   Preferencia de cada usuario (<html data-mode="dark">, ver partials/head.ejs).
+   Un solo bloque para todos los temas y tonos: gana por especificidad
+   ([data-mode][data-theme]) y deriva los colores suaves del color principal
+   de cada tema con color-mix, así no hace falta un bloque oscuro por tema.
+   La barra superior conserva el color del tema. */
+:root[data-mode="dark"][data-theme] {
+  color-scheme: dark;
+
+  /* Barra superior y fondo: el color del tema, muy oscurecido (conserva su matiz) */
+  --c-page: color-mix(in srgb, var(--c-primary-dark) 30%, #070c16);
+
+  --c-shell: #0b1220;
+  --c-bg: #0f1726;
+  --c-bg-soft: #0d1524;
+  --c-line: #233047;
+  --c-surface: #131d2e;
+  --c-surface-2: #0f1828;
+  --c-surface-3: #1d2a3f;
+  --c-border: #243349;
+  --c-border-soft: #1b2739;
+  --c-border-strong: #33445f;
+
+  --c-text: #b6c2d3;
+  --c-muted: #8796ad;
+  --c-subtle: #66768e;
+  --c-text-strong: #d5dfeb;
+  --c-ink: #eef3f9;
+  --c-ink-solid: #26344c;
+  --rgb-ink: 0, 0, 0; /* sombras */
+
+  /* El color principal como texto se aclara para leerse sobre fondo oscuro */
+  --c-primary-text: color-mix(in srgb, var(--c-primary) 50%, #fff);
+  --c-primary-text-strong: color-mix(in srgb, var(--c-primary) 32%, #fff);
+  --c-primary-soft: color-mix(in srgb, var(--c-primary) 24%, #131d2e);
+  --c-primary-light: color-mix(in srgb, var(--c-primary) 42%, #131d2e);
+  --c-primary-tint: color-mix(in srgb, var(--c-primary) 16%, #131d2e);
+  --c-primary-pressed: color-mix(in srgb, var(--c-primary) 32%, #131d2e);
+  --c-accent-dark: color-mix(in srgb, var(--c-accent) 55%, #fff);
+
+  --c-danger: #fca5a5;
+  --c-danger-soft: #3a1319;
+  --c-danger-border: #7f1d1d;
+  --c-success: #6ee7b7;
+  --c-success-soft: #0b2e24;
+  --c-success-border: #065f46;
+  --c-warn: #fcd34d;
+  --c-warn-soft: #3a2a06;
+}
+
+/* Etiquetas y decoración de las categorías: el color de cada una sobre fondo oscuro */
+:root[data-mode="dark"] .doc,
+:root[data-mode="dark"] [data-color] {
+  --tag-bg: color-mix(in srgb, var(--tag-fg) 30%, var(--c-surface));
+  --tint: color-mix(in srgb, var(--tag-fg) 28%, var(--c-surface));
+}
+:root[data-mode="dark"] .doc__tag,
+:root[data-mode="dark"] .chip { color: color-mix(in srgb, var(--tag-fg, var(--c-primary)) 45%, #fff); }
+
+/* Ventanas (acceso y confirmación): en oscuro se separan del fondo con una
+   superficie más clara, borde visible, una línea del color del tema arriba
+   y un fondo detrás más oscuro. */
+:root[data-mode="dark"] .login-modal::backdrop,
+:root[data-mode="dark"] .confirm-modal::backdrop { background: rgba(2, 6, 14, .72); }
+:root[data-mode="dark"] .login-modal__card,
+:root[data-mode="dark"] .confirm-modal__card {
+  background: color-mix(in srgb, var(--c-surface) 92%, #fff);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c-primary) 30%, var(--c-border-strong)),
+    inset 0 3px 0 0 var(--c-primary),
+    0 0 0 1px rgba(0, 0, 0, .5),
+    0 30px 80px rgba(0, 0, 0, .65);
+}
+
+/* Botones blancos de la barra (EDUS, Salir): en oscuro, superficie del tema */
+:root[data-mode="dark"] .topnav__edus { background: var(--c-surface-3); color: var(--c-ink); }
+:root[data-mode="dark"] .topnav__edus:hover { background: var(--c-primary-light); color: #fff; }
+
+/* Accesos rápidos del Resumen */
+:root[data-mode="dark"] .a-quick__item { --tone-soft: color-mix(in srgb, var(--tone, var(--c-primary)) 24%, var(--c-surface)); }

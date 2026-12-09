@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="<%= tema %>">
+<head>
+  <%- include('../partials/head', { title: `${title || 'Panel'} — Administración` }) %>
+  <link rel="stylesheet" href="<%= asset('/css/admin.css') %>">
+</head>
+<body class="admin">
+  <%- include('../partials/icons') %>
+
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <%- include('../partials/admin/nav') %>
+
+  <div class="shell">
+    <main class="shell__inner" id="contenido">
+      <%- include('../partials/admin/flash') %>
+      <%- body %>
+    </main>
+  </div>
+
+  <%- include('../partials/admin/confirm-modal') %>
+
+  <script src="<%= asset('/js/motion.js') %>" defer></script>
+  <script src="<%= asset('/js/admin.js') %>" defer></script>
+</body>
+</html>

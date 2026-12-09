@@ -1,0 +1,12 @@
+  <%# Ventana de confirmación para eliminar. La abre admin.js con el texto de data-confirm del formulario. %>
+  <dialog class="confirm-modal" id="confirmModal" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <div class="confirm-modal__card">
+      <span class="confirm-modal__icon"><%- icon('i-trash') %></span>
+      <h2 class="confirm-modal__title" id="confirmTitle">¿Eliminar?</h2>
+      <p class="confirm-modal__text" id="confirmText">Esta acción no se puede deshacer.</p>
+      <div class="confirm-modal__actions">
+        <button type="button" class="btn btn--ghost" data-confirm-cancel>Cancelar</button>
+        <button type="button" class="btn btn--delete" data-confirm-accept><%- icon('i-trash') %>Eliminar</button>
+      </div>
+    </div>
+  </dialog>

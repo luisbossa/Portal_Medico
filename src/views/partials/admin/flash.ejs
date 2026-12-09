@@ -1,0 +1,7 @@
+<% if (typeof flash !== 'undefined' && flash) { -%>
+      <div class="flash flash--<%= flash.type === 'error' ? 'error' : 'success' %>" role="<%= flash.type === 'error' ? 'alert' : 'status' %>" data-flash>
+        <%- icon(flash.type === 'error' ? 'i-alert' : 'i-check') %>
+        <p><%= flash.message %></p>
+        <button type="button" class="flash__close" aria-label="Cerrar aviso" data-flash-close><%- icon('i-x') %></button>
+      </div>
+<% } -%>

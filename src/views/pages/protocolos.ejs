@@ -1,0 +1,44 @@
+      <section class="panel" aria-labelledby="t-protocolos">
+        <%- include('../partials/page-head', {
+          id: 't-protocolos',
+          heading: 'Protocolos'
+        }) %>
+
+        <div class="library-layout">
+          <aside class="filters" aria-label="Filtros">
+            <div class="filters__inner">
+              <form class="search-field" id="librarySearchForm" action="/" method="get" role="search">
+                <label class="visually-hidden" for="librarySearch">Buscar protocolo</label>
+                <%- icon('i-search') %>
+                <input id="librarySearch" name="q" type="search" placeholder="Buscar protocolo…" autocomplete="off" value="<%= q %>">
+              </form>
+              <h2>Categorías</h2>
+              <ul class="dept-list" id="categoryFilters">
+                <%# main.js genera la lista a partir de #portal-data %>
+              </ul>
+            </div>
+          </aside>
+
+          <div class="library">
+            <div class="library__bar">
+              <p class="library__count" id="resultCount" aria-live="polite"></p>
+              <button type="button" class="library__clear" id="clearRecents" hidden>Borrar historial</button>
+              <button type="button" class="library__clear" id="clearFilters" hidden>Quitar filtros</button>
+            </div>
+
+            <div class="library__results" id="libraryResults">
+              <div class="library__grid" id="protocolGrid">
+                <%# main.js pinta las tarjetas a partir de #portal-data %>
+              </div>
+
+              <div class="library__empty" id="emptyState" hidden>
+                <%- icon('i-search') %>
+                <p><strong>No hay protocolos que coincidan.</strong><br>Prueba con otra palabra, una sigla (HTA, DM2) o quita los filtros.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <%# Catálogo desde la base de datos, para la búsqueda y los filtros en el navegador %>
+      <script type="application/json" id="portal-data"><%- json(portalData) %></script>

@@ -1,0 +1,29 @@
+      <section class="panel" aria-labelledby="t-enlaces">
+        <%- include('../partials/page-head', {
+          id: 't-enlaces',
+          heading: 'Enlaces'
+        }) %>
+
+        <%# Mismo estilo que las tarjetas de protocolos: etiqueta, título, botón e icono grande de fondo %>
+        <ul class="link-grid">
+<% enlaces.forEach((e) => {
+     let dominio = '';
+     try { dominio = new URL(e.url).hostname.replace(/^www\./, ''); } catch (err) { dominio = ''; }
+-%>
+          <li class="doc link-doc">
+            <span class="doc__icon" aria-hidden="true"><%- icon(e.icono) %></span>
+            <div class="doc__body">
+              <p class="doc__meta">
+                <span class="doc__tag">Sitio externo</span>
+<% if (dominio) { -%>
+                <span class="link-doc__domain"><%= dominio %></span>
+<% } -%>
+              </p>
+              <h2 class="doc__title"><%= e.titulo %></h2>
+              <p class="link-doc__desc"><%= e.descripcion %></p>
+              <a class="doc__cta" href="<%= e.url %>" target="_blank" rel="noopener"><%= e.boton %> <%- icon('i-arrow-ur') %></a>
+            </div>
+          </li>
+<% }) -%>
+        </ul>
+      </section>

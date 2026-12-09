@@ -1,0 +1,54 @@
+<%
+  const tabs = [
+    { key: 'resumen', href: '/admin', label: 'Resumen', icono: 'i-gauge' },
+    { key: 'protocolos', href: '/admin/protocolos', label: 'Protocolos', icono: 'i-file' },
+    { key: 'categorias', href: '/admin/categorias', label: 'Categorías', icono: 'i-folder' },
+    { key: 'enlaces', href: '/admin/enlaces', label: 'Enlaces', icono: 'i-link' }
+  ];
+  const usuario = typeof user !== 'undefined' && user ? user.usuario : '';
+-%>
+  <header class="topnav topnav--admin">
+    <div class="topnav__brand-group">
+      <%# Solo el logo y el nombre son enlace; la etiqueta Admin es texto %>
+      <a class="topnav__brand" href="/admin" aria-label="Panel de administración">
+        <img class="topnav__mark" src="<%= asset('/img/ccss-logo.png') %>" alt="" width="42" height="42">
+        <span><%= site.nombre %></span>
+      </a>
+      <span class="topnav__badge">Admin</span>
+    </div>
+
+<% if (usuario) { -%>
+    <nav class="tabs" aria-label="Secciones del panel">
+<% tabs.forEach((tab) => { const active = tab.key === section; -%>
+      <a class="tabs__link<%= active ? ' is-active' : '' %>" href="<%= tab.href %>"<%- active ? ' aria-current="page"' : '' %>><% if (active) { %><span class="tabs__pill" aria-hidden="true"></span><% } %><%- icon(tab.icono) %><span><%= tab.label %></span></a>
+<% }) -%>
+    </nav>
+
+    <div class="topnav__actions">
+      <button class="mode-toggle" type="button" data-mode-toggle aria-pressed="false" aria-label="Modo oscuro" title="Cambiar a modo oscuro">
+        <%- icon('i-moon', 'mode-toggle__moon') %><%- icon('i-sun', 'mode-toggle__sun') %>
+      </button>
+      <%# Menú de la cuenta: datos del usuario y cambio de contraseña %>
+      <details class="user-menu" data-user-menu>
+        <summary class="topnav__user<%= section === 'cuenta' || section === 'configuracion' ? ' is-active' : '' %>" aria-label="Menú de la cuenta">
+          <%- icon('i-user') %><span><%= usuario %></span><%- icon('i-chevron', 'user-menu__chevron') %>
+        </summary>
+        <div class="user-menu__panel">
+          <div class="user-menu__head">
+            <span class="user-menu__avatar" aria-hidden="true"><%= usuario.charAt(0).toUpperCase() %></span>
+            <div>
+              <strong><%= usuario %></strong>
+              <span>Administrador del portal</span>
+            </div>
+          </div>
+          <a class="user-menu__item" href="/admin/cuenta"><%- icon('i-key') %>Cambiar contraseña</a>
+          <a class="user-menu__item" href="/admin/configuracion"><%- icon('i-settings') %>Configuración</a>
+        </div>
+      </details>
+      <form action="/admin/salir" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="topnav__edus" type="submit"><%- icon('i-logout') %><span>Salir</span></button>
+      </form>
+    </div>
+<% } -%>
+  </header>

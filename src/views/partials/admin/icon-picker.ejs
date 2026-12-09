@@ -1,0 +1,15 @@
+<%# Selector de icono. Uso: include(..., { name, value, error }) -%>
+<fieldset class="field<%= error ? ' has-error' : '' %>">
+  <legend>Icono</legend>
+  <div class="picker picker--icons">
+<% ICONOS.forEach((ic) => { -%>
+    <label class="picker__item" title="<%= ic.nombre %>">
+      <input type="radio" name="<%= name %>" value="<%= ic.id %>"<%= ic.id === value ? ' checked' : '' %>>
+      <span class="picker__swatch"><%- icon(ic.id) %></span>
+      <span class="visually-hidden"><%= ic.nombre %></span>
+    </label>
+<% }) -%>
+  </div>
+<% if (error) { %>  <p class="field__error"><%= error %></p>
+<% } -%>
+</fieldset>

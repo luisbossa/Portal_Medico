@@ -1,0 +1,37 @@
+      <%- include('../../partials/admin/page-head', {
+        heading: 'Categorías',
+        action: { href: '/admin/categorias/nueva', label: 'Nueva categoría' }
+      }) %>
+
+      <div class="a-card a-card--flush">
+<% if (categorias.length) { -%>
+        <div class="a-table-wrap a-table-wrap--scroll" style="--scroll-offset: 310px">
+          <table class="a-table a-table--compact">
+            <thead><tr><th>Categoría</th><th>Protocolos</th><th>Orden</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+            <tbody>
+<% categorias.forEach((c) => { -%>
+              <tr>
+                <td>
+                  <a class="a-table__cat" href="/admin/categorias/<%= encodeURIComponent(c.id) %>/editar" data-color="<%= c.color %>">
+                    <span class="a-table__icon"><%- icon(c.icono) %></span>
+                    <span><span class="a-table__title"><%= c.nombre %></span><span class="a-table__sub"><%= c.id %></span></span>
+                  </a>
+                </td>
+                <td>
+                  <a class="a-table__link" href="/admin/protocolos?categoria=<%= encodeURIComponent(c.id) %>"><%= plural(c.total, 'protocolo', 'protocolos') %></a>
+                </td>
+                <td class="a-table__num"><%= c.orden %></td>
+                <td class="a-table__actions">
+                  <a class="icon-btn" href="/admin/categorias/<%= encodeURIComponent(c.id) %>/editar" title="Editar" aria-label="Editar <%= c.nombre %>"><%- icon('i-pencil') %></a>
+                  <%- include('../../partials/admin/delete-form', { action: `/admin/categorias/${encodeURIComponent(c.id)}/eliminar`, nombre: c.nombre }) %>
+                </td>
+              </tr>
+<% }) -%>
+            </tbody>
+          </table>
+        </div>
+        <p class="a-card__foot"><%= plural(categorias.length, 'categoría', 'categorías') %></p>
+<% } else { -%>
+        <div class="a-empty"><%- icon('i-folder') %><p>Aún no hay categorías. Crea la primera para empezar a agregar protocolos.</p></div>
+<% } -%>
+      </div>

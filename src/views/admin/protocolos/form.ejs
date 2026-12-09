@@ -1,0 +1,93 @@
+<%
+  const isCreate = mode === 'create';
+  const action = isCreate ? '/admin/protocolos' : `/admin/protocolos/${encodeURIComponent(values.id)}`;
+  const err = (name) => errors[name] ? `<p class="field__error">${errors[name].replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</p>` : '';
+-%>
+      <%- include('../../partials/admin/page-head', {
+        heading: isCreate ? 'Nuevo protocolo' : values.titulo || 'Editar protocolo',
+        back: { href: '/admin/protocolos', label: 'Protocolos' }
+      }) %>
+
+<% if (Object.keys(errors).length) { -%>
+      <div class="flash flash--error" role="alert"><%- icon('i-alert') %><p>Revisa los campos marcados antes de guardar.</p></div>
+<% } -%>
+
+      <form class="a-form a-form--split" action="<%= action %>" method="post" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="a-form__main">
+          <section class="a-card">
+            <h2 class="a-card__title"><%- icon('i-file') %>Datos del protocolo</h2>
+
+            <div class="field<%= errors.titulo ? ' has-error' : '' %>">
+              <label for="titulo">Nombre</label>
+              <input id="titulo" name="titulo" type="text" maxlength="150" required value="<%= values.titulo %>" placeholder="Hipertensión arterial">
+              <%- err('titulo') %>
+            </div>
+
+            <div class="field<%= errors.claves ? ' has-error' : '' %>">
+              <label for="claves">Palabras clave <span class="field__optional">opcional</span></label>
+              <textarea id="claves" name="claves" rows="2" maxlength="500" placeholder="HTA presión arterial I10"><%= values.claves %></textarea>
+              <% if (errors.claves) { %><%- err('claves') %><% } else { %><p class="field__hint">Siglas, sinónimos o códigos CIE-10 que ayudan a encontrarlo en el buscador. No se muestran.</p><% } %>
+            </div>
+          </section>
+
+          <section class="a-card">
+            <div class="a-card__head">
+              <h2 class="a-card__title"><%- icon('i-folder') %>Documentos</h2>
+              <p>El primer <strong>PDF</strong> de la lista se abre con el botón Abrir guía. Si aún no tienes el enlace del documento, deja <code>#</code>.</p>
+            </div>
+
+<% if (errors.recursos) { -%>
+            <div class="flash flash--error" role="alert"><%- icon('i-alert') %><p><%= errors.recursos %></p></div>
+<% } -%>
+
+            <ol class="res-list" data-res-list>
+<% values.recursos.forEach((r) => { -%>
+              <%- include('../../partials/admin/recurso-row', { r }) %>
+<% }) -%>
+            </ol>
+
+            <template data-res-template>
+              <%- include('../../partials/admin/recurso-row', { r: { tipo: 'protocolo', texto: '', url: '#' } }) %>
+            </template>
+
+            <button type="button" class="btn btn--ghost btn--sm" data-res-add><%- icon('i-plus') %>Agregar documento</button>
+          </section>
+        </div>
+
+        <aside class="a-form__side">
+          <section class="a-card">
+            <h2 class="a-card__title">Publicación</h2>
+
+            <div class="field<%= errors.categoria ? ' has-error' : '' %>">
+              <label for="categoria">Categoría</label>
+              <select id="categoria" name="categoria" required>
+<% categorias.forEach((c) => { -%>
+                <option value="<%= c.id %>"<%= c.id === values.categoria ? ' selected' : '' %>><%= c.nombre %></option>
+<% }) -%>
+              </select>
+              <%- err('categoria') %>
+            </div>
+
+            <div class="a-actions a-actions--stack">
+              <button class="btn btn--primary" type="submit"><%= isCreate ? 'Crear protocolo' : 'Guardar cambios' %></button>
+              <a class="btn btn--ghost" href="/admin/protocolos">Cancelar</a>
+            </div>
+          </section>
+
+<% if (!isCreate) { -%>
+          <section class="a-card a-card--danger">
+            <h2 class="a-card__title">Eliminar</h2>
+            <p>Se quita del portal junto con sus documentos.</p>
+            <button class="btn btn--danger btn--sm" type="submit" form="delete-form"><%- icon('i-trash') %>Eliminar protocolo</button>
+          </section>
+<% } -%>
+        </aside>
+      </form>
+
+<% if (!isCreate) { -%>
+      <form id="delete-form" action="/admin/protocolos/<%= encodeURIComponent(values.id) %>/eliminar" method="post" data-confirm="¿Eliminar <%= values.titulo %>? Esta acción no se puede deshacer.">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      </form>
+<% } -%>

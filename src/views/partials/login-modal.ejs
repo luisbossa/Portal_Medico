@@ -1,0 +1,42 @@
+  <!-- ===================== Ventana de acceso al panel ===================== -->
+  <dialog class="login-modal" id="loginModal" aria-labelledby="loginModalTitle">
+    <form class="login-modal__card" action="/admin/login" method="post" novalidate data-login-form>
+      <input type="hidden" name="_csrf" value="">
+      <input type="hidden" name="next" value="/admin">
+
+      <button type="button" class="login-modal__close" data-login-close aria-label="Cerrar"><%- icon('i-x') %></button>
+
+      <header class="login-modal__head">
+        <img class="login-modal__logo" src="<%= asset('/img/ccss-logo.png') %>" alt="" width="44" height="44">
+        <div>
+          <p class="login-modal__brand">Portal de Médicos</p>
+          <h2 class="login-modal__title" id="loginModalTitle">Acceso de administración</h2>
+        </div>
+      </header>
+
+      <div class="login-modal__error" role="alert" data-login-error hidden>
+        <%- icon('i-alert') %><p></p>
+      </div>
+
+      <label class="login-field">
+        <span class="login-field__label">Usuario</span>
+        <span class="login-field__control">
+          <%- icon('i-user') %>
+          <input name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </span>
+      </label>
+
+      <label class="login-field">
+        <span class="login-field__label">Contraseña</span>
+        <span class="login-field__control">
+          <%- icon('i-lock') %>
+          <input name="clave" type="password" autocomplete="current-password" required>
+          <button type="button" class="login-field__toggle" data-login-toggle aria-label="Mostrar contraseña" aria-pressed="false"><%- icon('i-eye') %></button>
+        </span>
+      </label>
+
+      <button class="btn btn--primary login-modal__submit" type="submit" data-login-submit>
+        <span data-login-label>Entrar al panel</span><%- icon('i-arrow') %>
+      </button>
+    </form>
+  </dialog>

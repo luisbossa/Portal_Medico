@@ -1,0 +1,23 @@
+<li class="res-row" data-res-row>
+  <div class="res-row__move">
+    <button type="button" class="icon-btn icon-btn--sm" data-res-up title="Subir" aria-label="Subir documento"><%- icon('i-chevron', 'is-up') %></button>
+    <button type="button" class="icon-btn icon-btn--sm" data-res-down title="Bajar" aria-label="Bajar documento"><%- icon('i-chevron', 'is-down') %></button>
+  </div>
+  <label class="res-row__field res-row__field--tipo">
+    <span>Tipo</span>
+    <select name="recurso_tipo[]">
+<% TIPOS_RECURSO.forEach((t) => { -%>
+      <option value="<%= t.id %>"<%= t.id === r.tipo ? ' selected' : '' %>><%= t.nombre %></option>
+<% }) -%>
+    </select>
+  </label>
+  <label class="res-row__field">
+    <span>Nombre</span>
+    <input name="recurso_texto[]" type="text" maxlength="200" value="<%= r.texto %>" placeholder="Tablas de riesgo cardiovascular">
+  </label>
+  <label class="res-row__field">
+    <span>Dirección</span>
+    <input name="recurso_url[]" type="text" maxlength="500" value="<%= r.url %>" placeholder="https://… , /docs/archivo.pdf o #" autocapitalize="none" spellcheck="false">
+  </label>
+  <button type="button" class="icon-btn icon-btn--danger res-row__remove" data-res-remove title="Quitar" aria-label="Quitar documento"><%- icon('i-x') %></button>
+</li>

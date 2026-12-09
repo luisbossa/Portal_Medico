@@ -1,0 +1,41 @@
+      <%- include('../../partials/admin/page-head', {
+        heading: 'Enlaces',
+        action: { href: '/admin/enlaces/nuevo', label: 'Nuevo enlace' }
+      }) %>
+
+      <div class="a-card a-card--flush">
+<% if (enlaces.length) { -%>
+        <div class="a-table-wrap a-table-wrap--scroll" style="--scroll-offset: 310px">
+          <table class="a-table a-table--compact">
+            <thead><tr><th>Enlace</th><th>Dirección</th><th>Orden</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+            <tbody>
+<% enlaces.forEach((e) => { -%>
+              <tr>
+                <td>
+                  <a class="a-table__cat" href="/admin/enlaces/<%= e.id %>/editar">
+                    <span class="a-table__icon"><%- icon(e.icono) %></span>
+                    <span><span class="a-table__title"><%= e.titulo %></span><span class="a-table__sub"><%= e.boton %></span></span>
+                  </a>
+                </td>
+                <td>
+<% if (e.url === '#') { -%>
+                  <span class="badge badge--warn">Sin configurar</span>
+<% } else { -%>
+                  <a class="a-table__url" href="<%= e.url %>" target="_blank" rel="noopener"><%= e.url.replace(/^https?:\/\//, '') %></a>
+<% } -%>
+                </td>
+                <td class="a-table__num"><%= e.orden %></td>
+                <td class="a-table__actions">
+                  <a class="icon-btn" href="/admin/enlaces/<%= e.id %>/editar" title="Editar" aria-label="Editar <%= e.titulo %>"><%- icon('i-pencil') %></a>
+                  <%- include('../../partials/admin/delete-form', { action: `/admin/enlaces/${e.id}/eliminar`, nombre: e.titulo }) %>
+                </td>
+              </tr>
+<% }) -%>
+            </tbody>
+          </table>
+        </div>
+        <p class="a-card__foot"><%= plural(enlaces.length, 'enlace', 'enlaces') %></p>
+<% } else { -%>
+        <div class="a-empty"><%- icon('i-link') %><p>Aún no hay enlaces.</p></div>
+<% } -%>
+      </div>

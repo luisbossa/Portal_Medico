@@ -1,0 +1,67 @@
+<%
+  const isCreate = mode === 'create';
+  const action = isCreate ? '/admin/categorias' : `/admin/categorias/${encodeURIComponent(values.id)}`;
+-%>
+      <%- include('../../partials/admin/page-head', {
+        heading: isCreate ? 'Nueva categoría' : values.nombre || 'Editar categoría',
+        back: { href: '/admin/categorias', label: 'Categorías' }
+      }) %>
+
+      <form class="a-form a-form--split" action="<%= action %>" method="post" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="a-form__main">
+          <section class="a-card">
+            <h2 class="a-card__title"><%- icon('i-folder') %>Datos de la categoría</h2>
+
+            <div class="field<%= errors.nombre ? ' has-error' : '' %>">
+              <label for="nombre">Nombre</label>
+              <input id="nombre" name="nombre" type="text" maxlength="80" required value="<%= values.nombre %>" placeholder="Salud mental">
+<% if (errors.nombre) { %>              <p class="field__error"><%= errors.nombre %></p>
+<% } -%>
+            </div>
+
+            <%- include('../../partials/admin/icon-picker', { name: 'icono', value: values.icono, error: errors.icono }) %>
+
+            <fieldset class="field<%= errors.color ? ' has-error' : '' %>">
+              <legend>Color</legend>
+              <div class="picker picker--colors">
+<% COLORES.forEach((c) => { -%>
+                <label class="picker__item" data-color="<%= c.id %>">
+                  <input type="radio" name="color" value="<%= c.id %>"<%= c.id === values.color ? ' checked' : '' %>>
+                  <span class="picker__swatch picker__swatch--color"></span>
+                  <span class="picker__label"><%= c.nombre %></span>
+                </label>
+<% }) -%>
+              </div>
+<% if (errors.color) { %>              <p class="field__error"><%= errors.color %></p>
+<% } -%>
+            </fieldset>
+          </section>
+        </div>
+
+        <aside class="a-form__side">
+          <section class="a-card">
+            <h2 class="a-card__title">Publicación</h2>
+
+            <div class="a-actions a-actions--stack">
+              <button class="btn btn--primary" type="submit"><%= isCreate ? 'Crear categoría' : 'Guardar cambios' %></button>
+              <a class="btn btn--ghost" href="/admin/categorias">Cancelar</a>
+            </div>
+          </section>
+
+<% if (!isCreate) { -%>
+          <section class="a-card a-card--danger">
+            <h2 class="a-card__title">Eliminar</h2>
+            <p>Solo se puede eliminar si no tiene protocolos.</p>
+            <button class="btn btn--danger btn--sm" type="submit" form="delete-form"><%- icon('i-trash') %>Eliminar categoría</button>
+          </section>
+<% } -%>
+        </aside>
+      </form>
+
+<% if (!isCreate) { -%>
+      <form id="delete-form" action="/admin/categorias/<%= encodeURIComponent(values.id) %>/eliminar" method="post" data-confirm="¿Eliminar la categoría <%= values.nombre %>?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      </form>
+<% } -%>

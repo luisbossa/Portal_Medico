@@ -1,0 +1,180 @@
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? `${title} — ${site.nombre}` : `${site.nombre} — ${site.clinica}` %></title>
+  <meta name="description" content="<%= site.descripcion %>">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="<%= temaInfo.muestra[0] %>">
+
+  <link rel="icon" href="<%= asset(`/img/favicon-${tema}.svg`) %>" type="image/svg+xml">
+  <%# App instalable (requiere HTTPS; ver README) %>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="<%= asset('/img/app/apple-touch-icon.png') %>">
+
+  <script>
+    document.documentElement.classList.add('js');
+    // Cambio de página suave: si el navegador cancela la transición (no siempre puede hacerla),
+    // la página carga igual; aquí solo se evita que la cancelación salga como error en la consola.
+    ['pageswap', 'pagereveal'].forEach(function (type) {
+      window.addEventListener(type, function (event) {
+        var vt = event.viewTransition;
+        if (!vt) return;
+        // Si la página llega con transición, el contenido no repite su propia animación de entrada
+        if (type === 'pagereveal') document.documentElement.classList.add('vt-in');
+        [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (p) {
+          if (p && p.catch) p.catch(function () {});
+        });
+      });
+    });
+  </script>
+
+  <script>
+    // Tema de color: al guardarlo en /admin/configuracion se aplica de inmediato en esta
+    // pestaña y en las demás abiertas del portal (aviso por localStorage). También corrige
+    // páginas que el navegador ya tenía preparadas o guardadas con el tema anterior.
+    (function () {
+      var KEY = 'portal:tema';
+      var renderedAt = <%= Date.now() %>; // hora en que el servidor generó esta página
+      function apply(data) {
+        if (!data || !data.tema) return;
+        var root = document.documentElement;
+        root.setAttribute('data-theme', data.tema);
+        var icon = document.querySelector('link[rel="icon"]');
+        if (icon) icon.href = '/img/favicon-' + data.tema + '.svg';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta && data.color) meta.content = data.color;
+      }
+      function stored() {
+        try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; }
+      }
+      function syncIfStale() {
+        var data = stored();
+        if (data && data.at > renderedAt) apply(data);
+      }
+      window.portalTheme = {
+        apply: apply,
+        // Lo llama el panel al guardar: aplica aquí y avisa a las otras pestañas
+        save: function (data) {
+          apply(data);
+          renderedAt = data.at;
+          try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+        }
+      };
+      syncIfStale();
+      window.addEventListener('storage', function (e) {
+        if (e.key === KEY) { try { apply(JSON.parse(e.newValue)); } catch (err) {} }
+      });
+      window.addEventListener('pageshow', syncIfStale);                  // volver atrás (caché del navegador)
+      document.addEventListener('prerenderingchange', syncIfStale);     // página precargada que se abre
+    })();
+  </script>
+
+  <script>
+    // Modo claro / oscuro: preferencia de cada usuario en este navegador. Sin elección
+    // guardada sigue al sistema. Se aplica antes de pintar (sin destello blanco).
+    (function () {
+      var KEY = 'portal:modo';
+      var root = document.documentElement;
+      var system = window.matchMedia('(prefers-color-scheme: dark)');
+      function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+      function current() { var s = saved(); return s === 'dark' || s === 'light' ? s : (system.matches ? 'dark' : 'light'); }
+      function apply(mode) {
+        root.setAttribute('data-mode', mode);
+        var buttons = document.querySelectorAll('[data-mode-toggle]');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute('aria-pressed', String(mode === 'dark'));
+          buttons[i].setAttribute('title', mode === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+        }
+        syncBarColor();
+      }
+      // Color de la barra del navegador (móvil / app instalada) = fondo real de la página
+      function syncBarColor() {
+        requestAnimationFrame(function () {
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta && document.body) meta.content = getComputedStyle(document.body).backgroundColor;
+        });
+      }
+      apply(current());
+      document.addEventListener('DOMContentLoaded', function () { apply(current()); });
+      new MutationObserver(syncBarColor).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+      // Botón sol/luna (barra superior del portal y del panel)
+      document.addEventListener('click', function (event) {
+        var btn = event.target.closest && event.target.closest('[data-mode-toggle]');
+        if (!btn) return;
+        var next = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (document.startViewTransition && !reduce) document.startViewTransition(function () { switchMode(next); });
+        else switchMode(next);
+      });
+      // Cambia el modo sin que las transiciones de color de cada elemento (iconos,
+      // botones, tarjetas) se animen por su cuenta: eso es lo que parpadeaba.
+      function switchMode(mode) {
+        root.classList.add('is-switching-mode');
+        apply(mode);
+        void root.offsetWidth; // aplica los colores nuevos ya, sin transición
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { root.classList.remove('is-switching-mode'); });
+        });
+      }
+      // Otras pestañas y cambios del sistema
+      window.addEventListener('storage', function (e) { if (e.key === KEY) switchMode(current()); });
+      if (system.addEventListener) system.addEventListener('change', function () { if (!saved()) switchMode(current()); });
+    })();
+  </script>
+
+  <%# Carga anticipada: las pestañas se descargan apenas abre la página y cualquier
+      enlace interno se prepara al pasar el cursor, así el cambio es inmediato.
+      Se omiten documentos (PDF), enlaces externos y los marcados con data-no-prerender. %>
+  <script type="speculationrules">
+  {
+    "prefetch": [
+      { "where": { "selector_matches": ".tabs a:not([aria-current])" }, "eagerness": "eager" }
+    ],
+    "prerender": [
+      {
+        "where": {
+          "and": [
+            { "href_matches": "/*" },
+            { "not": { "href_matches": "/docs/*" } },
+            { "not": { "selector_matches": "[target], [download], [data-no-prerender], [data-pending]" } }
+          ]
+        },
+        "eagerness": "moderate"
+      }
+    ]
+  }
+  </script>
+  <script>
+    // Navegadores sin reglas de carga anticipada (Firefox, Safari): se descarga
+    // la página al pasar el cursor o tocar el enlace, antes del clic.
+    (function () {
+      if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) return;
+      var done = {};
+      function prefetch(event) {
+        var a = event.target.closest && event.target.closest('a[href^="/"]');
+        if (!a || a.target || a.hasAttribute('download') || a.hasAttribute('data-pending')) return;
+        var url = a.href.split('#')[0];
+        if (done[url] || url === location.href.split('#')[0] || /\/docs\//.test(url)) return;
+        done[url] = true;
+        var link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = url;
+        document.head.appendChild(link);
+      }
+      document.addEventListener('pointerover', prefetch, { passive: true });
+      document.addEventListener('touchstart', prefetch, { passive: true });
+    })();
+  </script>
+
+  <!-- Tipografía -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="<%= asset('/css/base.css') %>">
+  <link rel="stylesheet" href="<%= asset('/css/themes.css') %>">
+  <link rel="stylesheet" href="<%= asset('/css/components.css') %>">
+  <link rel="stylesheet" href="<%= asset('/css/layout.css') %>">
+  <link rel="stylesheet" href="<%= asset('/css/sections.css') %>">

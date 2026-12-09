@@ -1,0 +1,12 @@
+<%# Encabezado de página del panel. Uso: include('../../partials/admin/page-head', { heading, back, action }) -%>
+      <header class="a-head">
+        <div>
+<% if (typeof back !== 'undefined' && back) { -%>
+          <a class="a-head__back" href="<%= back.href %>"><%- icon('i-arrow') %>Volver a <%= back.label %></a>
+<% } -%>
+          <h1><%= heading %></h1>
+        </div>
+<% if (typeof action !== 'undefined' && action) { -%>
+        <a class="btn btn--primary" href="<%= action.href %>"><%- icon('i-plus') %><%= action.label %></a>
+<% } -%>
+      </header>
