@@ -6,10 +6,14 @@
 -%>
   <!-- ===================== Barra superior: logo + pestañas ===================== -->
   <header class="topnav">
-    <a class="topnav__brand" href="/" aria-label="<%= site.nombre %>, protocolos">
-      <img class="topnav__mark" src="<%= asset('/img/ccss-logo.png') %>" alt="" width="42" height="42">
-      <span><%= site.nombre %></span>
-    </a>
+    <%# Solo el logo y el nombre son enlace; el área de salud debajo es texto %>
+    <div class="topnav__brand-wrap">
+      <a class="topnav__brand" href="/" aria-label="<%= site.nombre %>, protocolos">
+        <img class="topnav__mark" src="<%= asset('/img/ccss-logo.png') %>" alt="" width="42" height="42">
+        <span><%= site.nombre %></span>
+      </a>
+      <span class="topnav__area">Área de Salud de Naranjo</span>
+    </div>
 
     <nav class="tabs" aria-label="Secciones del portal">
 <% tabs.forEach((tab) => { const active = tab.key === currentPage; -%>
