@@ -73,8 +73,6 @@ const COLORES = [
 // Tipos de documento de un protocolo
 const TIPOS_RECURSO = [
   { id: 'protocolo', nombre: 'PDF' }, // el primer PDF de cada protocolo es el que abre «Abrir guía»
-  { id: 'tabla', nombre: 'Tabla' },
-  { id: 'video', nombre: 'Video' },
   // Tarjeta general (p. ej. enfermedades de declaración obligatoria): en vez de «Abrir guía»
   // muestra los botones «Lineamientos» y «Papelería», que despliegan estas listas
   { id: 'lineamiento', nombre: 'Lineamiento' },

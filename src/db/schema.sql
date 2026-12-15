@@ -23,7 +23,7 @@ CREATE INDEX IF NOT EXISTS idx_protocolos_categoria ON protocolos (categoria_id,
 CREATE TABLE IF NOT EXISTS recursos (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   protocolo_id  TEXT NOT NULL REFERENCES protocolos(id) ON UPDATE CASCADE ON DELETE CASCADE,
-  tipo          TEXT NOT NULL CHECK (tipo IN ('protocolo', 'pdf', 'tabla', 'video', 'lineamiento', 'papeleria')),
+  tipo          TEXT NOT NULL CHECK (tipo IN ('protocolo', 'lineamiento', 'papeleria')),
   texto         TEXT NOT NULL,
   url           TEXT NOT NULL DEFAULT '#',  -- '#' = documento aún no cargado
   orden         INTEGER NOT NULL DEFAULT 0

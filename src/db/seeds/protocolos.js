@@ -10,8 +10,7 @@ module.exports = [
     categoria: 'cronicas',
     claves: 'HTA presión arterial I10 riesgo cardiovascular',
     recursos: [
-      { tipo: 'protocolo', texto: 'Guía de atención de hipertensión arterial', url: '#' },
-      { tipo: 'tabla', texto: 'Tablas de riesgo cardiovascular OPS', url: '#' }
+      { tipo: 'protocolo', texto: 'Guía de atención de hipertensión arterial', url: '#' }
     ]
   },
   {
@@ -20,8 +19,7 @@ module.exports = [
     categoria: 'cronicas',
     claves: 'DM2 glicemia HbA1c hemoglobina glicosilada E11 metformina insulina',
     recursos: [
-      { tipo: 'protocolo', texto: 'Guía de atención de diabetes tipo 2', url: '#' },
-      { tipo: 'tabla', texto: 'Antidiabéticos disponibles en la LOM', url: '#' }
+      { tipo: 'protocolo', texto: 'Guía de atención de diabetes tipo 2', url: '#' }
     ]
   },
   {
@@ -30,8 +28,7 @@ module.exports = [
     categoria: 'cronicas',
     claves: 'ERC riñón creatinina filtración glomerular TFG N18 albuminuria',
     recursos: [
-      { tipo: 'protocolo', texto: 'Guía de detección y manejo de ERC', url: '#' },
-      { tipo: 'tabla', texto: 'Criterios de referencia a nefrología', url: '#' }
+      { tipo: 'protocolo', texto: 'Guía de detección y manejo de ERC', url: '#' }
     ]
   },
   {
@@ -49,8 +46,7 @@ module.exports = [
     categoria: 'cronicas',
     claves: 'colesterol triglicéridos LDL estatinas E78',
     recursos: [
-      { tipo: 'protocolo', texto: 'Guía de manejo de dislipidemias', url: '#' },
-      { tipo: 'tabla', texto: 'Metas de LDL según riesgo', url: '#' }
+      { tipo: 'protocolo', texto: 'Guía de manejo de dislipidemias', url: '#' }
     ]
   },
   {
@@ -68,9 +64,7 @@ module.exports = [
     categoria: 'materno',
     claves: 'niño niña pediatría talla peso perímetro cefálico OMS',
     recursos: [
-      { tipo: 'protocolo', texto: 'Guía de vigilancia del crecimiento y desarrollo', url: '#' },
-      { tipo: 'tabla', texto: 'Gráficas de crecimiento OMS', url: '#' },
-      { tipo: 'tabla', texto: 'Hitos del desarrollo por edad', url: '#' }
+      { tipo: 'protocolo', texto: 'Guía de vigilancia del crecimiento y desarrollo', url: '#' }
     ]
   },
   {
@@ -79,7 +73,6 @@ module.exports = [
     categoria: 'materno',
     claves: 'vacunas inmunización influenza esquema',
     recursos: [
-      { tipo: 'tabla', texto: 'Esquema oficial de vacunación', url: '#' },
       { tipo: 'protocolo', texto: 'Lineamientos de vacunación', url: '#' }
     ]
   },
@@ -90,17 +83,7 @@ module.exports = [
     titulo: 'Enfermedades de declaración obligatoria',
     categoria: 'infecciosas',
     claves: 'EDO vigilancia epidemiológica notificación obligatoria lineamientos fichas de investigación boleta INCIENSA R-85 VE-01',
-    recursos: [
-      { tipo: 'lineamiento', texto: 'Dengue, chikungunya y zika', url: '#' },
-      { tipo: 'lineamiento', texto: 'Sarampión y rubéola', url: '#' },
-      { tipo: 'lineamiento', texto: 'Tos ferina', url: '#' },
-      { tipo: 'lineamiento', texto: 'Tuberculosis', url: '#' },
-      { tipo: 'lineamiento', texto: 'Malaria', url: '#' },
-      { tipo: 'lineamiento', texto: 'Leptospirosis', url: '#' },
-      { tipo: 'lineamiento', texto: 'Influenza y otros virus respiratorios', url: '#' },
-      { tipo: 'papeleria', texto: 'Fichas de investigación epidemiológica', url: '#' },
-      { tipo: 'papeleria', texto: 'Boleta R-85 de INCIENSA', url: '#' }
-    ]
+    recursos: require('./edo-documentos') // PDF de «Lineamientos y Protocolos Epidemiología»
   },
   {
     id: 'dengue',
@@ -108,8 +91,7 @@ module.exports = [
     categoria: 'infecciosas',
     claves: 'arbovirus fiebre A90 A91 signos de alarma hidratación',
     recursos: [
-      { tipo: 'protocolo', texto: 'Guía de atención de dengue', url: '#' },
-      { tipo: 'tabla', texto: 'Hoja de seguimiento del paciente', url: '#' }
+      { tipo: 'protocolo', texto: 'Guía de atención de dengue', url: '#' }
     ]
   },
   {
@@ -127,9 +109,7 @@ module.exports = [
     categoria: 'oncologia',
     claves: 'mamografía BI-RADS tamizaje C50',
     recursos: [
-      { tipo: 'protocolo', texto: 'Guía de detección de cáncer de mama', url: '#' },
-      { tipo: 'tabla', texto: 'Clasificación BI-RADS', url: '#' },
-      { tipo: 'video', texto: 'Video: autoexploración mamaria', url: '#' }
+      { tipo: 'protocolo', texto: 'Guía de detección de cáncer de mama', url: '#' }
     ]
   },
   {
@@ -138,8 +118,7 @@ module.exports = [
     categoria: 'oncologia',
     claves: 'papanicolaou citología VPH C53',
     recursos: [
-      { tipo: 'protocolo', texto: 'Guía de tamizaje de cáncer de cérvix', url: '#' },
-      { tipo: 'tabla', texto: 'Conducta según resultado de citología', url: '#' }
+      { tipo: 'protocolo', texto: 'Guía de tamizaje de cáncer de cérvix', url: '#' }
     ]
   },
   {
@@ -148,7 +127,6 @@ module.exports = [
     categoria: 'oncologia',
     claves: 'leucemia retinoblastoma pupila blanca niños',
     recursos: [
-      { tipo: 'tabla', texto: 'Ruta de referencia urgente', url: '#' }
     ]
   },
   {
@@ -157,8 +135,7 @@ module.exports = [
     categoria: 'mental',
     claves: 'PHQ-9 GAD-7 F32 F41 antidepresivos',
     recursos: [
-      { tipo: 'protocolo', texto: 'Guía de manejo en primer nivel', url: '#' },
-      { tipo: 'tabla', texto: 'Cuestionarios PHQ-9 y GAD-7', url: '#' }
+      { tipo: 'protocolo', texto: 'Guía de manejo en primer nivel', url: '#' }
     ]
   },
   {

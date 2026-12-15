@@ -23,16 +23,12 @@
 
   const ICONOS_RECURSO = {
     protocolo: 'i-file',
-    tabla: 'i-table',
-    video: 'i-video',
     lineamiento: 'i-file',
     papeleria: 'i-file'
   };
 
   const TIPOS_RECURSO = {
     protocolo: 'PDF',
-    tabla: 'Tabla',
-    video: 'Video',
     lineamiento: 'Lineamiento',
     papeleria: 'Papelería'
   };
@@ -43,6 +39,51 @@
 
   const escapeHTML = (text) =>
     String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Documento PDF guardado en el portal (/docs/...)
+  const isPdf = (url) => /^\/docs\/.+\.pdf$/i.test(String(url).split(/[?#]/)[0]);
+
+  /* ---------- Visor de PDF ----------
+     Muestra el documento en una ventana dentro del portal, con botones para
+     abrirlo en una pestaña aparte o descargarlo. En pantallas pequeñas (donde
+     los navegadores no muestran PDF incrustados) el enlace abre el PDF aparte. */
+  const pdfViewer = (() => {
+    let dialog;
+    function build() {
+      dialog = document.createElement('dialog');
+      dialog.className = 'pdf-viewer';
+      dialog.setAttribute('aria-labelledby', 'pdfViewerTitle');
+      dialog.innerHTML = `
+        <div class="pdf-viewer__card">
+          <header class="pdf-viewer__head">
+            <span class="pdf-viewer__icon">${icon('i-file')}</span>
+            <h2 class="pdf-viewer__title" id="pdfViewerTitle"></h2>
+            <a class="pdf-viewer__btn" data-pdf-tab target="_blank" rel="noopener">${icon('i-arrow-ur')}<span>Abrir aparte</span></a>
+            <a class="pdf-viewer__btn" data-pdf-download download><span>Descargar</span></a>
+            <button type="button" class="pdf-viewer__close" data-pdf-close aria-label="Cerrar">${icon('i-x')}</button>
+          </header>
+          <iframe class="pdf-viewer__frame" title="Vista previa del documento"></iframe>
+        </div>`;
+      document.body.appendChild(dialog);
+      $('[data-pdf-close]', dialog).addEventListener('click', close);
+      dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); }); // clic fuera
+      dialog.addEventListener('close', () => { $('iframe', dialog).src = 'about:blank'; });
+    }
+    function open(url, title) {
+      if (!dialog) build();
+      $('.pdf-viewer__title', dialog).textContent = title;
+      $('[data-pdf-tab]', dialog).href = url;
+      $('[data-pdf-download]', dialog).href = url;
+      $('iframe', dialog).src = url + '#view=FitH';
+      dialog.showModal();
+      $('[data-pdf-close]', dialog).focus();
+    }
+    function close() { if (dialog && dialog.open) dialog.close(); }
+    return {
+      canPreview: () => typeof HTMLDialogElement === 'function' && window.matchMedia('(min-width: 768px)').matches,
+      open
+    };
+  })();
 
   const icon = (id, extra = '') =>
     `<svg class="icon ${extra}" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -241,11 +282,13 @@
       const url = r.url || '#';
       const isPending = url === '#';
       const external = !isPending && !url.startsWith('#');
+      const pdf = !isPending && isPdf(url);
       return [
         `href="${escapeHTML(url)}"`,
         `data-tipo="${tipo}"`,
         isPending ? 'data-pending' : '',
-        external ? 'target="_blank" rel="noopener"' : ''
+        pdf ? 'data-pdf' : '',
+        external || pdf ? 'target="_blank" rel="noopener"' : ''
       ].join(' ');
     }
 
@@ -296,7 +339,14 @@
             </div>
             ${paneles.map((x) => `
               <div class="doc__panel" id="${pid}-${x.tipo}" hidden>
-                <ul class="doc__panel-list" aria-label="${x.boton}">${x.lista.map(resourceHTML).join('')}</ul>
+                ${x.lista.length > 8 ? `
+                <label class="doc__filter">
+                  ${icon('i-search')}
+                  <span class="visually-hidden">Filtrar ${x.boton.toLowerCase()}</span>
+                  <input type="search" placeholder="Filtrar ${x.boton.toLowerCase()}… (p. ej. dengue, rabia)" autocomplete="off" data-panel-filter>
+                </label>` : ''}
+                <div class="doc__groups">${panelGroupsHTML(x.lista)}</div>
+                <p class="doc__panel-empty" hidden>No hay documentos que coincidan.</p>
               </div>`).join('')}
           </div>
           <button class="protocol__fav" type="button" aria-pressed="${fav}"
@@ -305,6 +355,28 @@
           </button>
         </article>`;
     }
+    // Lista de un panel: en orden alfabético y agrupada por enfermedad
+    // (el texto «Dengue · Protocolo…» se agrupa bajo «Dengue»)
+    const alfabetico = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base', numeric: true });
+    function panelGroupsHTML(lista) {
+      const grupos = new Map();
+      lista.forEach((r) => {
+        const i = r.texto.indexOf(' · ');
+        const grupo = i > 0 ? r.texto.slice(0, i) : '';
+        const nombre = i > 0 ? r.texto.slice(i + 3) : r.texto;
+        if (!grupos.has(grupo)) grupos.set(grupo, []);
+        grupos.get(grupo).push({ ...r, nombre });
+      });
+      return [...grupos.keys()].sort(alfabetico).map((grupo) => {
+        const docs = grupos.get(grupo).sort((a, b) => alfabetico(a.nombre, b.nombre));
+        return `
+          <section class="doc__group" data-filter-text="${escapeHTML(normalize(grupo + ' ' + docs.map((d) => d.nombre).join(' ')))}">
+            ${grupo ? `<h5 class="doc__group-title">${escapeHTML(grupo)}</h5>` : ''}
+            <ul class="doc__panel-list">${docs.map((d) => resourceHTML({ ...d, texto: d.nombre })).join('')}</ul>
+          </section>`;
+      }).join('');
+    }
+
     const esGeneral = (p) => (p.recursos || []).some((r) => r.tipo === 'lineamiento' || r.tipo === 'papeleria');
 
     // Tarjeta de un protocolo: categoría, título, documentos de apoyo y enlace a la guía
@@ -598,7 +670,7 @@
       if (toggle) {
         const card = toggle.closest('.doc--general');
         const open = toggle.getAttribute('aria-expanded') !== 'true';
-        $('.doc__toggle', card).forEach((btn) => {
+        $$('.doc__toggle', card).forEach((btn) => {
           const show = btn === toggle && open;
           btn.setAttribute('aria-expanded', String(show));
           const panel = document.getElementById(btn.getAttribute('aria-controls'));
@@ -620,7 +692,29 @@
         const id = docLink.closest('.protocol').dataset.id;
         addRecent(id);
         renderCategories();
+        // PDF del portal: vista previa dentro de la página (en pantallas pequeñas se abre aparte)
+        if (docLink.hasAttribute('data-pdf') && pdfViewer.canPreview() && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          event.preventDefault();
+          const textEl = docLink.querySelector('.doc__res-text');
+          const title = textEl ? textEl.textContent.trim() : $('.doc__title', docLink.closest('.protocol')).textContent;
+          pdfViewer.open(docLink.getAttribute('href'), title);
+        }
       }
+    });
+
+    // Filtro de la lista de lineamientos (dentro de la tarjeta general)
+    grid.addEventListener('input', (event) => {
+      const input = event.target.closest('[data-panel-filter]');
+      if (!input) return;
+      const panel = input.closest('.doc__panel');
+      const words = normalize(input.value).split(/\s+/).filter(Boolean);
+      let visibles = 0;
+      $$('.doc__group', panel).forEach((g) => {
+        const show = words.every((w) => g.dataset.filterText.includes(w));
+        g.hidden = !show;
+        if (show) visibles += 1;
+      });
+      $('.doc__panel-empty', panel).hidden = visibles > 0;
     });
 
     // Buscador: filtra mientras se escribe (sin recargar la página)

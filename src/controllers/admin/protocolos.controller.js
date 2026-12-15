@@ -5,7 +5,7 @@ const { TIPOS_RECURSO, ICONOS } = require('../../config/catalogos');
 const { str, list, slugify, isSafeUrl, toInt, Validator } = require('../../utils/validation');
 
 const TIPOS = new Set(TIPOS_RECURSO.map((t) => t.id));
-const MAX_RECURSOS = 30;
+const MAX_RECURSOS = 80; // la tarjeta de declaración obligatoria tiene ~60 documentos
 const ICONO_IDS = new Set(ICONOS.map((i) => i.id));
 
 const normalize = (text) => String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');

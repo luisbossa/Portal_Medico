@@ -96,6 +96,47 @@ function migrate(db) {
 // Bases que ya tenían datos: agrega una sola vez la tarjeta de enfermedades de
 // declaración obligatoria al inicio de «Enfermedades infecciosas». Queda anotado en
 // ajustes: si después se borra desde el panel, no vuelve a aparecer.
+// Ya no hay documentos de tipo tabla ni video: se borran y la tabla se reconstruye
+// para que solo acepte PDF, lineamiento y papelería.
+function quitarTablasYVideos(db) {
+  const { sql } = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'recursos'").get() || {};
+  if (!sql || !sql.includes("'video'")) return;
+  transaction((conn) => {
+    conn.exec(`
+      DELETE FROM recursos WHERE tipo NOT IN ('protocolo', 'lineamiento', 'papeleria');
+      CREATE TABLE recursos_nueva (
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        protocolo_id  TEXT NOT NULL REFERENCES protocolos(id) ON UPDATE CASCADE ON DELETE CASCADE,
+        tipo          TEXT NOT NULL CHECK (tipo IN ('protocolo', 'lineamiento', 'papeleria')),
+        texto         TEXT NOT NULL,
+        url           TEXT NOT NULL DEFAULT '#',
+        orden         INTEGER NOT NULL DEFAULT 0
+      );
+      INSERT INTO recursos_nueva (id, protocolo_id, tipo, texto, url, orden)
+        SELECT id, protocolo_id, tipo, texto, url, orden FROM recursos;
+      DROP TABLE recursos;
+      ALTER TABLE recursos_nueva RENAME TO recursos;
+      CREATE INDEX IF NOT EXISTS idx_recursos_protocolo ON recursos (protocolo_id, orden);
+    `);
+  });
+}
+
+// Carga una sola vez los PDF de epidemiología en la tarjeta de declaración obligatoria
+// (reemplaza los documentos de ejemplo). Después se editan desde el panel.
+function cargarDocumentosEdo(db, baseNueva) {
+  if (db.prepare("SELECT 1 FROM ajustes WHERE clave = 'edo_documentos_v1'").get()) return;
+  const documentos = require('./seeds/edo-documentos');
+  transaction((conn) => {
+    if (!baseNueva && conn.prepare("SELECT 1 FROM protocolos WHERE id = 'edo'").get()) {
+      conn.prepare("DELETE FROM recursos WHERE protocolo_id = 'edo'").run();
+      const insert = conn.prepare('INSERT INTO recursos (protocolo_id, tipo, texto, url, orden) VALUES (?, ?, ?, ?, ?)');
+      documentos.forEach((r, i) => insert.run('edo', r.tipo, r.texto, r.url, i + 1));
+      conn.prepare("UPDATE protocolos SET actualizado = datetime('now') WHERE id = 'edo'").run();
+    }
+    conn.prepare("INSERT INTO ajustes (clave, valor) VALUES ('edo_documentos_v1', '1')").run();
+  });
+}
+
 function agregarEdo(db) {
   if (db.prepare("SELECT 1 FROM ajustes WHERE clave = 'edo_agregado'").get()) return;
   const edo = protocolosIniciales.find((p) => p.id === 'edo');
@@ -149,12 +190,14 @@ function initDb({ reset = false } = {}) {
 
   db.exec(SCHEMA);
   migrate(db);
+  quitarTablasYVideos(db);
   const adminCreated = ensureAdmin(db);
 
   const { n } = db.prepare('SELECT COUNT(*) AS n FROM categorias').get();
   const seeded = n === 0 ? transaction((conn) => seed(conn)) : null;
   ordenDesdeUno(db); // después de los datos iniciales: en una base nueva ya nacen desde 1
   agregarEdo(db);    // en una base nueva ya viene en los datos iniciales: solo deja la marca
+  cargarDocumentosEdo(db, Boolean(seeded)); // base nueva: ya los trae, solo deja la marca
 
   return { seeded, adminCreated };
 }
