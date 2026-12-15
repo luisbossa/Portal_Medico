@@ -69,9 +69,10 @@ const lineamientos = [
 ];
 
 // Papelería: fichas de investigación epidemiológica (FIE) y boletas de INCIENSA.
-// Origen: carpetas «Fichas Investigaciones» y TOSFERINA. Los Word y Excel se descargan
+// Origen: carpetas «Fichas Investigaciones» y TOSFERINA, y la boleta R-85 en blanco. Los Word y Excel se descargan
 // para llenarlos; los PDF se pueden ver en el portal.
 const F = `${D}/fichas`;
+const B = `${D}/boletas`;
 const papeleria = [
   ['Fichas de investigación · Dengue', `${F}/fie-dengue.pdf`],
   ['Fichas de investigación · Enfermedades raras', `${F}/fie-enfermedades-raras.docx`],
@@ -84,8 +85,8 @@ const papeleria = [
   ['Fichas de investigación · Tos ferina', `${D}/tosferina/ficha-investigacion-tosferina.pdf`],
   ['Fichas de investigación · Tos ferina', `${F}/fie-tosferina.xlsx`],
   ['Fichas de investigación · Viruela símica (versión 4)', `${F}/fie-viruela-simica-v4.pdf`],
-  ['Boletas INCIENSA · R-157: notificación obligatoria de enfermedades raras', `${F}/inciensa-r157-enfermedades-raras.docx`],
-  ['Boletas INCIENSA · R-85', '#'] // pendiente: aún no está en ninguna carpeta
+  ['Boletas INCIENSA · R-157: notificación obligatoria de enfermedades raras', `${B}/inciensa-r157-enfermedades-raras.docx`],
+  ['Boletas INCIENSA · R-85 (en blanco)', `${B}/inciensa-r85.pdf`]
 ];
 
 module.exports = [

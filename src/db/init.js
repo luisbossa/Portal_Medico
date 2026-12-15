@@ -133,6 +133,16 @@ function cargarEdo(db, baseNueva) {
   });
   unaVez(db, 'edo_documentos_v1', (conn) => { if (!baseNueva) reemplazarDocumentosEdo(conn); });
   unaVez(db, 'edo_papeleria_v1', (conn) => { if (!baseNueva) reemplazarDocumentosEdo(conn, 'papeleria'); });
+  // Boletas INCIENSA en su propia carpeta y la R-85 ya con archivo: solo se cambian
+  // esas dos filas, para no perder otras ediciones hechas desde el panel.
+  unaVez(db, 'edo_boletas_v1', (conn) => {
+    if (baseNueva) return;
+    const boletas = documentosEdo.filter((r) => r.texto.startsWith('Boletas INCIENSA'));
+    const update = conn.prepare("UPDATE recursos SET texto = ?, url = ? WHERE protocolo_id = 'edo' AND texto LIKE ?");
+    let cambios = 0;
+    for (const r of boletas) cambios += update.run(r.texto, r.url, r.texto.slice(0, r.texto.search(/[:(]|$/)).trim() + '%').changes;
+    if (cambios) conn.prepare("UPDATE protocolos SET actualizado = datetime('now') WHERE id = 'edo'").run();
+  });
 }
 
 function ensureAdmin(db) {

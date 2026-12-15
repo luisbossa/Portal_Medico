@@ -144,7 +144,7 @@ public/
 ├── sw.js                   Service worker: app instalable y consulta sin conexión
 ├── offline.html            Página que se muestra sin conexión
 └── docs/                   Documentos que se sirven desde el portal
-    └── epidemiologia/      Lineamientos por enfermedad y fichas/ (fichas de investigación y boletas)
+    └── epidemiologia/      Lineamientos por enfermedad, fichas/ (fichas de investigación) y boletas/ (INCIENSA)
 data/                       portal.db y secreto de sesión (no se suben al repositorio)
 ```
 
