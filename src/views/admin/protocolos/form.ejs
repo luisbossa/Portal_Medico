@@ -30,6 +30,8 @@
               <textarea id="claves" name="claves" rows="2" maxlength="500" placeholder="HTA presión arterial I10"><%= values.claves %></textarea>
               <% if (errors.claves) { %><%- err('claves') %><% } else { %><p class="field__hint">Siglas, sinónimos o códigos CIE-10 que ayudan a encontrarlo en el buscador. No se muestran.</p><% } %>
             </div>
+
+            <%- include('../../partials/admin/icon-picker', { name: 'icono', value: values.icono, error: errors.icono, vacio: 'Igual que la categoría', hint: 'Dibujo grande que decora la tarjeta. La primera opción usa el icono de la categoría.' }) %>
           </section>
 
           <section class="a-card">
@@ -69,7 +71,6 @@
               </select>
               <%- err('categoria') %>
             </div>
-
             <div class="a-actions a-actions--stack">
               <button class="btn btn--primary" type="submit"><%= isCreate ? 'Crear protocolo' : 'Guardar cambios' %></button>
               <a class="btn btn--ghost" href="/admin/protocolos">Cancelar</a>

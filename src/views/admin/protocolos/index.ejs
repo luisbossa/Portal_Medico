@@ -37,7 +37,7 @@
 <% protocolos.forEach((p) => {
      const cat = porCategoria[p.categoria];
      const pendientes = p.recursos.filter((r) => r.url === '#').length;
-     const tieneGuia = p.recursos.some((r) => r.tipo === 'protocolo');
+     const tieneGuia = p.recursos.some((r) => ['protocolo', 'lineamiento', 'papeleria'].includes(r.tipo)); // la tarjeta general no usa «Abrir guía»
 -%>
               <tr>
                 <td>

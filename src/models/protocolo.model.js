@@ -1,7 +1,7 @@
 const { prepare, transaction } = require('../db/connection');
 
 const BASE_SELECT = `
-  SELECT p.id, p.titulo, p.categoria_id AS categoria, p.claves, p.orden, p.creado, p.actualizado
+  SELECT p.id, p.titulo, p.categoria_id AS categoria, p.claves, p.icono, p.orden, p.creado, p.actualizado
   FROM protocolos p
   JOIN categorias c ON c.id = p.categoria_id
 `;
@@ -60,20 +60,20 @@ const Protocolo = {
     `).get();
   },
 
-  create({ id, titulo, categoria, claves, orden, recursos }) {
+  create({ id, titulo, categoria, claves, icono = '', orden, recursos }) {
     transaction((conn) => {
-      conn.prepare(`INSERT INTO protocolos (id, titulo, categoria_id, claves, orden, creado, actualizado)
-                    VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'))`)
-        .run(id, titulo, categoria, claves, orden);
+      conn.prepare(`INSERT INTO protocolos (id, titulo, categoria_id, claves, icono, orden, creado, actualizado)
+                    VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`)
+        .run(id, titulo, categoria, claves, icono, orden);
       insertRecursos(conn, id, recursos);
     });
   },
 
   // Reemplaza los datos y la lista completa de recursos
-  update(id, { titulo, categoria, claves, orden, recursos }) {
+  update(id, { titulo, categoria, claves, icono = '', orden, recursos }) {
     transaction((conn) => {
-      conn.prepare("UPDATE protocolos SET titulo = ?, categoria_id = ?, claves = ?, orden = ?, actualizado = datetime('now') WHERE id = ?")
-        .run(titulo, categoria, claves, orden, id);
+      conn.prepare("UPDATE protocolos SET titulo = ?, categoria_id = ?, claves = ?, icono = ?, orden = ?, actualizado = datetime('now') WHERE id = ?")
+        .run(titulo, categoria, claves, icono, orden, id);
       conn.prepare('DELETE FROM recursos WHERE protocolo_id = ?').run(id);
       insertRecursos(conn, id, recursos);
     });

@@ -91,13 +91,20 @@
    --tint (decoración), --tag-bg y --tag-fg (etiqueta).
    También lo usan el icono de la categoría seleccionada en la barra lateral
    y las etiquetas del panel. */
-.doc { --tint: var(--c-primary-tint); --tag-bg: var(--c-primary-soft); --tag-fg: var(--c-primary-dark); }
-[data-color="celeste"] { --tint: #d6e9f8; --tag-bg: #e0f2fe; --tag-fg: #0369a1; }
-[data-color="rosa"]    { --tint: #fbd9dd; --tag-bg: #fde4e7; --tag-fg: #be123c; }
-[data-color="ambar"]   { --tint: #f9e4b7; --tag-bg: #fdf0cf; --tag-fg: #b45309; }
-[data-color="verde"]   { --tint: #c4eee5; --tag-bg: #d5f5ee; --tag-fg: #0f766e; }
-[data-color="morado"]  { --tint: #ead9fb; --tag-bg: #f1e6fd; --tag-fg: #7e22ce; }
-[data-color="azul"]    { --tint: #d3e3fb; --tag-bg: #e0ebfd; --tag-fg: #1d4ed8; }
+/* Tonos sobrios (sin pastel): cada categoría tiene un color profundo y poco
+   saturado; el fondo de la etiqueta y la decoración salen de ese mismo color
+   mezclado con blanco, así quedan casi grises y no compiten con el contenido. */
+.doc { --tag-fg: var(--c-primary-dark); }
+[data-color="celeste"] { --tag-fg: #2f5f7f; }  /* azul acero */
+[data-color="rosa"]    { --tag-fg: #8a3445; }  /* vino */
+[data-color="ambar"]   { --tag-fg: #82561a; }  /* bronce */
+[data-color="verde"]   { --tag-fg: #2b6658; }  /* verde petróleo */
+[data-color="morado"]  { --tag-fg: #574674; }  /* ciruela */
+[data-color="azul"]    { --tag-fg: #2c4a7a; }  /* azul marino */
+.doc, [data-color] {
+  --tag-bg: color-mix(in srgb, var(--tag-fg) 7%, #fff);
+  --tint: color-mix(in srgb, var(--tag-fg) 9%, #fff);
+}
 
 .doc {
   position: relative;
@@ -125,7 +132,7 @@
   width: 145px;
   height: 145px;
   color: var(--tint);
-  opacity: .8;
+  opacity: 1;
   transform: translateY(-50%) rotate(-12deg); /* fijo: no se mueve al pasar el cursor */
   pointer-events: none;
 }
@@ -142,13 +149,26 @@
   font-size: .85rem;
   color: var(--c-text);
 }
+/* Etiqueta de categoría: sobria, con borde fino y un punto del color de la categoría */
 .doc__tag {
-  padding: .28rem .7rem;
-  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .22rem .55rem;
+  border: 1px solid color-mix(in srgb, var(--tag-fg) 18%, var(--c-border));
+  border-radius: 6px;
   background: var(--tag-bg);
   color: var(--tag-fg);
-  font-size: .76rem;
+  font-size: .74rem;
   font-weight: 600;
+  letter-spacing: .01em;
+}
+.doc__tag::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tag-fg);
 }
 /* Novedades: «Nuevo» (relleno) y «Actualizado» (contorno), con el acento del tema */
 .doc__new {
@@ -445,7 +465,7 @@
   .doc__body { display: flex; flex-direction: column; flex: 1; max-width: none; }
   .doc__cta { align-self: flex-start; margin-top: auto; }
   .doc__res { gap: .3rem 1.1rem; }
-  .doc__icon { width: 120px; height: 120px; right: -20px; }
+  .doc__icon { width: 112px; height: 112px; right: -28px; }
 }
 
 /* ---------- Ventana de acceso: estilo sobrio ----------
@@ -536,3 +556,53 @@
 @media (min-width: 1600px) {
   .doc-group__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ---------- Tarjeta general (enfermedades de declaración obligatoria) ----------
+   Ocupa toda la fila, antes de las demás tarjetas de la categoría. Los botones
+   «Lineamientos» y «Papelería» despliegan su lista de documentos debajo. */
+.doc--general { grid-column: 1 / -1; }
+.doc--general .doc__body { max-width: none; }
+.doc__toggles { display: flex; flex-wrap: wrap; gap: .6rem; }
+.doc__toggle { cursor: pointer; font: inherit; font-size: .92rem; font-weight: 600; }
+.doc__toggle-n {
+  min-width: 1.5rem;
+  padding: .05rem .45rem;
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+  font-size: .75rem;
+  font-weight: 700;
+  text-align: center;
+}
+.doc__toggle .doc__toggle-chev { transform: rotate(90deg); }
+.doc__toggle:hover .doc__toggle-chev { transform: rotate(90deg); }
+.doc__toggle[aria-expanded="true"] { border-color: var(--tag-fg); background: var(--tag-bg); color: var(--tag-fg); }
+.doc__toggle[aria-expanded="true"] .doc__toggle-chev { transform: rotate(-90deg); }
+
+.doc__panel { margin-top: 1.1rem; animation: doc-panel-in .25s var(--ease); }
+.doc__panel-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc__panel-list a {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  height: 100%;
+  padding: .7rem .9rem;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-size: .92rem;
+  line-height: 1.4;
+  transition: border-color .15s ease, color .15s ease;
+}
+.doc__panel-list a:hover { border-color: var(--tag-fg); color: var(--c-ink); }
+.doc__panel-list a:hover .doc__res-icon { color: var(--tag-fg); }
+@keyframes doc-panel-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .doc__panel { animation: none; } }

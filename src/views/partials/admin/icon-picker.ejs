@@ -1,7 +1,15 @@
-<%# Selector de icono. Uso: include(..., { name, value, error }) -%>
+<%# Selector de icono. Uso: include(..., { name, value, error, vacio, hint })
+    vacio: texto de una primera opción sin icono (value ''), p. ej. «Igual que la categoría» -%>
 <fieldset class="field<%= error ? ' has-error' : '' %>">
   <legend>Icono</legend>
   <div class="picker picker--icons">
+<% if (typeof vacio !== 'undefined' && vacio) { -%>
+    <label class="picker__item" title="<%= vacio %>">
+      <input type="radio" name="<%= name %>" value=""<%= !value ? ' checked' : '' %>>
+      <span class="picker__swatch picker__swatch--empty"><%- icon('i-folder') %></span>
+      <span class="visually-hidden"><%= vacio %></span>
+    </label>
+<% } -%>
 <% ICONOS.forEach((ic) => { -%>
     <label class="picker__item" title="<%= ic.nombre %>">
       <input type="radio" name="<%= name %>" value="<%= ic.id %>"<%= ic.id === value ? ' checked' : '' %>>
@@ -10,6 +18,8 @@
     </label>
 <% }) -%>
   </div>
+<% if (typeof hint !== 'undefined' && hint && !error) { %>  <p class="field__hint"><%= hint %></p>
+<% } -%>
 <% if (error) { %>  <p class="field__error"><%= error %></p>
 <% } -%>
 </fieldset>

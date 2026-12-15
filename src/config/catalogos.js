@@ -21,8 +21,44 @@ const ICONOS = [
   { id: 'i-link', nombre: 'Enlace' },
   { id: 'i-info', nombre: 'Información' },
   { id: 'i-home', nombre: 'Casa' },
-  { id: 'i-pin', nombre: 'Ubicación' }
+  { id: 'i-pin', nombre: 'Ubicación' },
+  // Ilustraciones de protocolos
+  { id: 'i-tensiometro', nombre: 'Tensiómetro' },
+  { id: 'i-glucometro', nombre: 'Glucómetro' },
+  { id: 'i-rinon', nombre: 'Riñones' },
+  { id: 'i-bascula', nombre: 'Báscula' },
+  { id: 'i-arteria', nombre: 'Arteria' },
+  { id: 'i-embarazo', nombre: 'Embarazo' },
+  { id: 'i-crecimiento', nombre: 'Crecimiento' },
+  { id: 'i-jeringa', nombre: 'Jeringa' },
+  { id: 'i-notificacion', nombre: 'Notificación' },
+  { id: 'i-mosquito', nombre: 'Mosquito' },
+  { id: 'i-pulmones', nombre: 'Pulmones' },
+  { id: 'i-microscopio', nombre: 'Microscopio' },
+  { id: 'i-oso', nombre: 'Osito' },
+  { id: 'i-nube-lluvia', nombre: 'Nube con lluvia' },
+  { id: 'i-mano-corazon', nombre: 'Mano con corazón' }
 ];
+
+// Ilustración inicial de cada protocolo de los datos iniciales ('' = la de su categoría)
+const ICONOS_PROTOCOLO = {
+  hta: 'i-tensiometro',
+  dm2: 'i-glucometro',
+  erc: 'i-rinon',
+  obesidad: 'i-bascula',
+  dislipidemia: 'i-arteria',
+  prenatal: 'i-embarazo',
+  crecimiento: 'i-crecimiento',
+  vacunacion: 'i-jeringa',
+  edo: 'i-notificacion',
+  dengue: 'i-mosquito',
+  ira: 'i-pulmones',
+  mama: 'i-ribbon',
+  cervix: 'i-microscopio',
+  'cancer-infantil': 'i-oso',
+  depresion: 'i-nube-lluvia',
+  suicidio: 'i-mano-corazon'
+};
 
 // Colores de categoría (definidos en public/css/components.css)
 const COLORES = [
@@ -38,7 +74,11 @@ const COLORES = [
 const TIPOS_RECURSO = [
   { id: 'protocolo', nombre: 'PDF' }, // el primer PDF de cada protocolo es el que abre «Abrir guía»
   { id: 'tabla', nombre: 'Tabla' },
-  { id: 'video', nombre: 'Video' }
+  { id: 'video', nombre: 'Video' },
+  // Tarjeta general (p. ej. enfermedades de declaración obligatoria): en vez de «Abrir guía»
+  // muestra los botones «Lineamientos» y «Papelería», que despliegan estas listas
+  { id: 'lineamiento', nombre: 'Lineamiento' },
+  { id: 'papeleria', nombre: 'Papelería' }
 ];
 
 // Temas de color del portal (los colores están en public/css/base.css y themes.css).
@@ -67,4 +107,4 @@ const TONOS = TEMAS.flatMap((tema) => tema.tonos.map((t) => ({
 })));
 const buscarTono = (id) => TONOS.find((t) => t.id === id) || null;
 
-module.exports = { ICONOS, COLORES, TIPOS_RECURSO, TEMAS, TONOS, TEMA_PREDETERMINADO, buscarTono };
+module.exports = { ICONOS, ICONOS_PROTOCOLO, COLORES, TIPOS_RECURSO, TEMAS, TONOS, TEMA_PREDETERMINADO, buscarTono };

@@ -24,13 +24,17 @@
   const ICONOS_RECURSO = {
     protocolo: 'i-file',
     tabla: 'i-table',
-    video: 'i-video'
+    video: 'i-video',
+    lineamiento: 'i-file',
+    papeleria: 'i-file'
   };
 
   const TIPOS_RECURSO = {
     protocolo: 'PDF',
     tabla: 'Tabla',
-    video: 'Video'
+    video: 'Video',
+    lineamiento: 'Lineamiento',
+    papeleria: 'Papelería'
   };
 
   /* ---------- Utilidades ---------- */
@@ -263,16 +267,57 @@
       return list.slice().sort((a, b) => rank(a) - rank(b));
     }
 
+    // Tarjeta general (p. ej. enfermedades de declaración obligatoria): ocupa toda la fila
+    // y en vez de «Abrir guía» tiene dos botones que despliegan sus listas de documentos
+    function generalHTML(p, cat, fav) {
+      const recursos = p.recursos || [];
+      const paneles = [
+        { tipo: 'lineamiento', boton: 'Lineamientos', lista: recursos.filter((r) => r.tipo === 'lineamiento') },
+        { tipo: 'papeleria', boton: 'Papelería', lista: recursos.filter((r) => r.tipo === 'papeleria') }
+      ].filter((x) => x.lista.length);
+      const otros = sortResources(recursos.filter((r) => r.tipo !== 'lineamiento' && r.tipo !== 'papeleria'));
+      const pid = `p-${escapeHTML(p.id)}`;
+      return `
+        <article class="doc protocol doc--general" id="${pid}" data-id="${escapeHTML(p.id)}" data-categoria="${escapeHTML(p.categoria)}" data-color="${escapeHTML(cat.color || 'celeste')}">
+          <span class="doc__icon" aria-hidden="true">${icon(p.icono || cat.icono)}</span>
+          <div class="doc__body">
+            <p class="doc__meta">
+              <span class="doc__tag">${escapeHTML(cat.nombre)}</span>
+              <span>${plural(recursos.length, 'documento', 'documentos')}</span>
+              ${p.novedad ? `<span class="doc__new doc__new--${p.novedad}">${p.novedad === 'nuevo' ? 'Nuevo' : 'Actualizado'}</span>` : ''}
+            </p>
+            <h4 class="doc__title">${escapeHTML(p.titulo)}</h4>
+            ${otros.length ? `<ul class="doc__res" aria-label="Documentos de apoyo">${otros.map(resourceHTML).join('')}</ul>` : ''}
+            <div class="doc__toggles">
+              ${paneles.map((x) => `
+                <button type="button" class="doc__cta doc__toggle" aria-expanded="false" aria-controls="${pid}-${x.tipo}">
+                  ${x.boton} <span class="doc__toggle-n">${x.lista.length}</span> ${icon('i-chevron', 'doc__toggle-chev')}
+                </button>`).join('')}
+            </div>
+            ${paneles.map((x) => `
+              <div class="doc__panel" id="${pid}-${x.tipo}" hidden>
+                <ul class="doc__panel-list" aria-label="${x.boton}">${x.lista.map(resourceHTML).join('')}</ul>
+              </div>`).join('')}
+          </div>
+          <button class="protocol__fav" type="button" aria-pressed="${fav}"
+            aria-label="${fav ? 'Quitar de favoritos' : 'Agregar a favoritos'}: ${escapeHTML(p.titulo)}">
+            ${icon('i-star')}
+          </button>
+        </article>`;
+    }
+    const esGeneral = (p) => (p.recursos || []).some((r) => r.tipo === 'lineamiento' || r.tipo === 'papeleria');
+
     // Tarjeta de un protocolo: categoría, título, documentos de apoyo y enlace a la guía
     function docHTML(p) {
       const cat = CATEGORIAS[p.categoria] || { nombre: '', icono: 'i-file' };
       const fav = state.favorites.has(p.id);
+      if (esGeneral(p)) return generalHTML(p, cat, fav);
       const recursos = p.recursos || [];
       const guia = recursos.find((r) => r.tipo === 'protocolo');
       const apoyo = sortResources(recursos.filter((r) => r !== guia));
       return `
         <article class="doc protocol" id="p-${escapeHTML(p.id)}" data-id="${escapeHTML(p.id)}" data-categoria="${escapeHTML(p.categoria)}" data-color="${escapeHTML(cat.color || 'celeste')}">
-          <span class="doc__icon" aria-hidden="true">${icon(cat.icono)}</span>
+          <span class="doc__icon" aria-hidden="true">${icon(p.icono || cat.icono)}</span>
           <div class="doc__body">
             <p class="doc__meta">
               <span class="doc__tag">${escapeHTML(cat.nombre)}</span>
@@ -545,6 +590,20 @@
           renderCategories();
         }
         toast(added ? 'Agregado a tus favoritos' : 'Quitado de tus favoritos');
+        return;
+      }
+
+      // Tarjeta general: «Lineamientos» / «Papelería» abren su lista (una a la vez)
+      const toggle = event.target.closest('.doc__toggle');
+      if (toggle) {
+        const card = toggle.closest('.doc--general');
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        $('.doc__toggle', card).forEach((btn) => {
+          const show = btn === toggle && open;
+          btn.setAttribute('aria-expanded', String(show));
+          const panel = document.getElementById(btn.getAttribute('aria-controls'));
+          if (panel) panel.hidden = !show;
+        });
         return;
       }
 

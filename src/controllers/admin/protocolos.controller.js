@@ -1,11 +1,12 @@
 /* Gestión de protocolos y sus documentos */
 const Categoria = require('../../models/categoria.model');
 const Protocolo = require('../../models/protocolo.model');
-const { TIPOS_RECURSO } = require('../../config/catalogos');
+const { TIPOS_RECURSO, ICONOS } = require('../../config/catalogos');
 const { str, list, slugify, isSafeUrl, toInt, Validator } = require('../../utils/validation');
 
 const TIPOS = new Set(TIPOS_RECURSO.map((t) => t.id));
 const MAX_RECURSOS = 30;
+const ICONO_IDS = new Set(ICONOS.map((i) => i.id));
 
 const normalize = (text) => String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -22,6 +23,10 @@ function readForm(body) {
 
   const categoria = str(body.categoria);
   if (!Categoria.findById(categoria)) v.add('categoria', 'Elige una categoría.');
+
+  // Ilustración: '' = usar la de la categoría
+  const icono = str(body.icono);
+  if (icono && !ICONO_IDS.has(icono)) v.add('icono', 'Elige un icono de la lista.');
 
   const claves = str(body.claves);
   v.max('claves', claves, 500);
@@ -45,7 +50,7 @@ function readForm(body) {
     if (!isSafeUrl(r.url)) v.add('recursos', `${n}: la dirección debe empezar con https://, con / (archivo del portal) o ser # (pendiente).`);
   });
 
-  return { values: { titulo, categoria, claves, orden, recursos }, errors: v.errors, ok: v.ok };
+  return { values: { titulo, categoria, claves, icono, orden, recursos }, errors: v.errors, ok: v.ok };
 }
 
 function renderForm(res, { status = 200, mode, values, errors = {} }) {
@@ -88,7 +93,7 @@ function newForm(req, res) {
   const categoria = categorias.some((c) => c.id === req.query.categoria) ? req.query.categoria : (categorias[0] || {}).id || '';
   renderForm(res, {
     mode: 'create',
-    values: { id: '', titulo: '', categoria, claves: '', orden: '', recursos: [emptyRecurso()] }
+    values: { id: '', titulo: '', categoria, claves: '', icono: '', orden: '', recursos: [emptyRecurso()] }
   });
 }
 

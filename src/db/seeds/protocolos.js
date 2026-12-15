@@ -83,6 +83,25 @@ module.exports = [
       { tipo: 'protocolo', texto: 'Lineamientos de vacunación', url: '#' }
     ]
   },
+  // Tarjeta general: «Lineamientos» y «Papelería» despliegan sus documentos.
+  // Solo se listan las enfermedades que tienen lineamiento propio.
+  {
+    id: 'edo',
+    titulo: 'Enfermedades de declaración obligatoria',
+    categoria: 'infecciosas',
+    claves: 'EDO vigilancia epidemiológica notificación obligatoria lineamientos fichas de investigación boleta INCIENSA R-85 VE-01',
+    recursos: [
+      { tipo: 'lineamiento', texto: 'Dengue, chikungunya y zika', url: '#' },
+      { tipo: 'lineamiento', texto: 'Sarampión y rubéola', url: '#' },
+      { tipo: 'lineamiento', texto: 'Tos ferina', url: '#' },
+      { tipo: 'lineamiento', texto: 'Tuberculosis', url: '#' },
+      { tipo: 'lineamiento', texto: 'Malaria', url: '#' },
+      { tipo: 'lineamiento', texto: 'Leptospirosis', url: '#' },
+      { tipo: 'lineamiento', texto: 'Influenza y otros virus respiratorios', url: '#' },
+      { tipo: 'papeleria', texto: 'Fichas de investigación epidemiológica', url: '#' },
+      { tipo: 'papeleria', texto: 'Boleta R-85 de INCIENSA', url: '#' }
+    ]
+  },
   {
     id: 'dengue',
     titulo: 'Dengue',

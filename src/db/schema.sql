@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS protocolos (
   titulo        TEXT NOT NULL,
   categoria_id  TEXT NOT NULL REFERENCES categorias(id) ON UPDATE CASCADE ON DELETE RESTRICT,
   claves        TEXT NOT NULL DEFAULT '',   -- palabras extra para el buscador (siglas, CIE-10…)
+  icono         TEXT NOT NULL DEFAULT '',   -- ilustración de la tarjeta ('' = la de su categoría)
   orden         INTEGER NOT NULL DEFAULT 0,
   creado        TEXT,                       -- fecha de alta desde el panel (NULL = datos iniciales)
   actualizado   TEXT                        -- última edición desde el panel; marca «Nuevo» / «Actualizado»
@@ -22,7 +23,7 @@ CREATE INDEX IF NOT EXISTS idx_protocolos_categoria ON protocolos (categoria_id,
 CREATE TABLE IF NOT EXISTS recursos (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   protocolo_id  TEXT NOT NULL REFERENCES protocolos(id) ON UPDATE CASCADE ON DELETE CASCADE,
-  tipo          TEXT NOT NULL CHECK (tipo IN ('protocolo', 'pdf', 'tabla', 'video')),
+  tipo          TEXT NOT NULL CHECK (tipo IN ('protocolo', 'pdf', 'tabla', 'video', 'lineamiento', 'papeleria')),
   texto         TEXT NOT NULL,
   url           TEXT NOT NULL DEFAULT '#',  -- '#' = documento aún no cargado
   orden         INTEGER NOT NULL DEFAULT 0
