@@ -440,7 +440,7 @@ a.stat:hover .stat__go { color: var(--c-primary-text); transform: translateX(3px
 .library__grid {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 1.5rem;
   transition: opacity .18s ease, transform .18s ease;
 }
 /* Salida: el bloque actual se desvanece antes de cambiar los resultados */

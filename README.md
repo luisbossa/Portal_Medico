@@ -53,9 +53,10 @@ Desde el panel se gestiona todo lo que ve el médico; los cambios se publican al
 | Lineamiento | Botón «Lineamientos»: lista desplegable, agrupada y en orden alfabético         |
 | Papelería   | Botón «Papelería»: fichas de investigación y boletas                           |
 
-Un protocolo con lineamientos o papelería es una **tarjeta general**: ocupa toda la fila y muestra esos
-botones en lugar de «Abrir guía». En esas listas, el nombre `Dengue · Protocolo nacional…` se agrupa
-bajo «Dengue».
+La página muestra una **tarjeta por categoría** con un botón por protocolo; el botón despliega debajo
+ese protocolo (estrella de favorito, documentos de apoyo y «Abrir guía»), uno a la vez. Un protocolo
+con lineamientos o papelería muestra esos botones en lugar de «Abrir guía». En esas listas, el nombre
+`Dengue · Protocolo nacional…` se agrupa bajo «Dengue».
 
 **Direcciones de documentos:** `https://…` (sitio externo), `/docs/…` (archivo guardado en
 `public/docs/`) o `#` (pendiente: el portal muestra "documento aún no cargado"). Los PDF del portal

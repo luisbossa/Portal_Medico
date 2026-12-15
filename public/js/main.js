@@ -220,7 +220,8 @@
       category: initialCategory && (CATEGORIAS[initialCategory] || SPECIAL.includes(initialCategory)) ? initialCategory : 'todas',
       expanded: null, // categoría con el submenú abierto en la barra lateral
       favorites: new Set(loadFavorites()),
-      recents: loadRecents().filter((r) => existe.has(r.id)) // sin protocolos que ya se eliminaron
+      recents: loadRecents().filter((r) => existe.has(r.id)), // sin protocolos que ya se eliminaron
+      abiertos: new Set() // protocolos desplegados en su tarjeta (se conservan al filtrar)
     };
     if (state.category === 'novedades' && !NOVEDADES) state.category = 'todas';
     const recentRank = () => new Map(state.recents.map((r, i) => [r.id, i]));
@@ -346,7 +347,7 @@
           ${x.boton} <span class="doc__toggle-n">${x.lista.length}</span> ${icon('i-chevron', 'doc__toggle-chev')}
         </button>`).join('');
       const listas = paneles.map((x) => `
-        <div class="doc__panel" id="${pid}-${x.tipo}" hidden>
+        <div class="doc__panel" id="${pid}-${x.tipo}"><div class="doc__panel-inner">
           ${x.lista.length > 8 ? `
           <label class="doc__filter">
             ${icon('i-search')}
@@ -355,73 +356,80 @@
           </label>` : ''}
           <div class="doc__groups doc__groups--${x.tipo}">${panelGroupsHTML(x.lista)}</div>
           <p class="doc__panel-empty" hidden>No hay documentos que coincidan.</p>
-        </div>`).join('');
+        </div></div>`).join('');
       return `<div class="doc__toggles">${botones}</div>${listas}`;
     }
 
-    // Tarjeta de un protocolo: categoría, título, documentos de apoyo y enlace a la guía.
-    // Si tiene lineamientos o papelería es una tarjeta general: ocupa toda la fila y en vez
-    // de «Abrir guía» tiene botones que despliegan esas listas.
-    function docHTML(p) {
-      const cat = CATEGORIAS[p.categoria] || { nombre: '', icono: 'i-file' };
+    // Contenido de un protocolo dentro de la tarjeta de su categoría: título, estrella,
+    // documentos de apoyo y «Abrir guía». Si tiene lineamientos o papelería, en vez de
+    // «Abrir guía» lleva los botones que despliegan esas listas.
+    function protocolHTML(p, abierto) {
       const fav = state.favorites.has(p.id);
       const recursos = p.recursos || [];
       const pid = `p-${escapeHTML(p.id)}`;
-      const general = recursos.some((r) => PANELES.some((x) => x.tipo === r.tipo));
       const enPanel = (r) => PANELES.some((x) => x.tipo === r.tipo);
+      const general = recursos.some(enPanel);
       const guia = general ? null : recursos.find((r) => r.tipo === 'protocolo');
       const apoyo = recursos.filter((r) => r !== guia && !enPanel(r));
       return `
-        <article class="doc protocol${general ? ' doc--general' : ''}" id="${pid}" data-id="${escapeHTML(p.id)}" data-categoria="${escapeHTML(p.categoria)}" data-color="${escapeHTML(cat.color || 'celeste')}">
-          <span class="doc__icon" aria-hidden="true">${icon(p.icono || cat.icono)}</span>
+        <div class="doc__panel protocol${abierto ? ' is-open' : ''}" id="${pid}" data-id="${escapeHTML(p.id)}"><div class="doc__panel-inner"><div class="protocol__box">
+          <div class="protocol__head">
+            <h4 class="doc__title">${escapeHTML(p.titulo)}</h4>
+            ${p.novedad ? `<span class="doc__new doc__new--${p.novedad}">${p.novedad === 'nuevo' ? 'Nuevo' : 'Actualizado'}</span>` : ''}
+            <button class="protocol__fav" type="button" aria-pressed="${fav}"
+              aria-label="${fav ? 'Quitar de favoritos' : 'Agregar a favoritos'}: ${escapeHTML(p.titulo)}">
+              ${icon('i-star')}
+            </button>
+          </div>
+          ${apoyo.length ? `<ul class="doc__res" aria-label="Documentos de apoyo">${apoyo.map((r) => resourceHTML(r)).join('')}</ul>` : ''}
+          ${guia ? `<a class="doc__cta" ${linkAttrs(guia, 'protocolo')} title="${escapeHTML(guia.texto)}">Abrir guía ${icon('i-arrow-ur')}</a>` : ''}
+          ${general ? panelesHTML(pid, recursos) : ''}
+          ${!guia && !general && !apoyo.length ? '<p class="doc__panel-empty">Aún no tiene documentos.</p>' : ''}
+        </div></div></div>`;
+    }
+
+    // Tarjeta de una categoría: un botón por protocolo; cada botón despliega su contenido
+    // (uno a la vez). Queda abierto el que se abrió antes; si hay uno solo, o se está
+    // buscando, se abre el primero (mejor si la búsqueda está en su título).
+    function categoryHTML(grupo, items) {
+      const nDocs = (p) => (p.recursos || []).length;
+      const total = items.reduce((n, p) => n + nDocs(p), 0);
+      const q = normalize(state.query);
+      const abierto = (items.find((p) => state.abiertos.has(p.id))
+        || (q && items.find((p) => normalize(p.titulo).includes(q)))
+        || (items.length === 1 || q ? items[0] : null) || {}).id;
+      const botones = items.map((p) => `
+        <button type="button" class="doc__cta doc__toggle" data-proto aria-expanded="${p.id === abierto}" aria-controls="p-${escapeHTML(p.id)}">
+          ${escapeHTML(p.titulo)}
+          ${p.novedad ? `<span class="doc__toggle-dot" title="${p.novedad === 'nuevo' ? 'Nuevo' : 'Actualizado'}"></span>` : ''}
+          ${nDocs(p) > 1 ? `<span class="doc__toggle-n" title="${plural(nDocs(p), 'documento', 'documentos')}">${nDocs(p)}</span>` : ''}
+          ${icon('i-chevron', 'doc__toggle-chev')}
+        </button>`).join('');
+      return `
+        <article class="doc doc--general" id="c-${escapeHTML(grupo.key)}" data-categoria="${escapeHTML(grupo.key)}" data-color="${escapeHTML(grupo.color || 'celeste')}">
+          <span class="doc__icon" aria-hidden="true">${icon(grupo.icono || 'i-file')}</span>
           <div class="doc__body">
             <p class="doc__meta">
-              <span class="doc__tag">${escapeHTML(cat.nombre)}</span>
-              <span>${plural(recursos.length, 'documento', 'documentos')}</span>
-              ${p.novedad ? `<span class="doc__new doc__new--${p.novedad}">${p.novedad === 'nuevo' ? 'Nuevo' : 'Actualizado'}</span>` : ''}
+              <span>${plural(items.length, 'protocolo', 'protocolos')}</span>
+              <span aria-hidden="true">·</span>
+              <span>${plural(total, 'documento', 'documentos')}</span>
             </p>
-            <h4 class="doc__title">${escapeHTML(p.titulo)}</h4>
-            ${apoyo.length ? `<ul class="doc__res" aria-label="Documentos de apoyo">${apoyo.map((r) => resourceHTML(r)).join('')}</ul>` : ''}
-            ${guia ? `<a class="doc__cta" ${linkAttrs(guia, 'protocolo')} title="${escapeHTML(guia.texto)}">Abrir guía ${icon('i-arrow-ur')}</a>` : ''}
-            ${general ? panelesHTML(pid, recursos) : ''}
+            <h3 class="doc__title doc__title--cat">${escapeHTML(grupo.nombre)}</h3>
+            <div class="doc__toggles">${botones}</div>
+            ${items.map((p) => protocolHTML(p, p.id === abierto)).join('')}
           </div>
-          <button class="protocol__fav" type="button" aria-pressed="${fav}"
-            aria-label="${fav ? 'Quitar de favoritos' : 'Agregar a favoritos'}: ${escapeHTML(p.titulo)}">
-            ${icon('i-star')}
-          </button>
         </article>`;
     }
 
-    // Un solo grupo con la lista tal cual (recientes: en orden de consulta)
-    function flatHTML(list, titulo, icono) {
-      if (!list.length) return '';
-      return `
-        <section class="doc-group" aria-label="${escapeHTML(titulo)}">
-          <header class="doc-group__head">
-            <span class="doc-group__icon">${icon(icono)}</span>
-            <h3 class="doc-group__title">${escapeHTML(titulo)}</h3>
-            <span class="doc-group__count">${plural(list.length, 'protocolo', 'protocolos')}</span>
-          </header>
-          <div class="doc-group__list">${list.map(docHTML).join('')}</div>
-        </section>`;
-    }
-
-    // Lista agrupada por categoría (en el orden de las categorías)
+    // Una tarjeta por categoría (en el orden de las categorías);
+    // en «Vistos recientemente», una sola tarjeta en orden de consulta
     function libraryHTML(list) {
-      if (state.category === 'recientes') return flatHTML(list, 'Vistos recientemente', 'i-clock');
+      if (state.category === 'recientes') {
+        return list.length ? categoryHTML({ key: 'recientes', nombre: 'Vistos recientemente', icono: 'i-clock' }, list) : '';
+      }
       return Object.keys(CATEGORIAS).map((key) => {
         const items = list.filter((p) => p.categoria === key);
-        if (!items.length) return '';
-        const cat = CATEGORIAS[key];
-        return `
-          <section class="doc-group" aria-label="${escapeHTML(cat.nombre)}">
-            <header class="doc-group__head">
-              <span class="doc-group__icon">${icon(cat.icono)}</span>
-              <h3 class="doc-group__title">${escapeHTML(cat.nombre)}</h3>
-              <span class="doc-group__count">${plural(items.length, 'protocolo', 'protocolos')}</span>
-            </header>
-            <div class="doc-group__list">${items.map(docHTML).join('')}</div>
-          </section>`;
+        return items.length ? categoryHTML({ key, ...CATEGORIAS[key] }, items) : '';
       }).join('');
     }
 
@@ -521,7 +529,7 @@
       const results = getResults();
       grid.innerHTML = libraryHTML(results);
       if (animate) {
-        $$('.doc-group__head, .protocol', grid).forEach((card, i) => {
+        $$('.doc', grid).forEach((card, i) => {
           card.style.setProperty('--i', Math.min(i, 10));
           card.classList.add('is-entering');
           card.addEventListener('animationend', () => card.classList.remove('is-entering'), { once: true });
@@ -573,10 +581,14 @@
       if (searchInput && searchInput.value !== value) searchInput.value = value;
     }
 
+    // Desde la barra lateral: despliega el protocolo en su tarjeta y la resalta
     function highlightCard(id) {
-      const card = $('#p-' + CSS.escape(id));
-      if (!card) return;
-      scrollToEl(card, 'center');
+      const panel = $('#p-' + CSS.escape(id));
+      if (!panel) return;
+      const btn = $(`[aria-controls="p-${CSS.escape(id)}"]`, grid);
+      if (btn && btn.getAttribute('aria-expanded') !== 'true') btn.click();
+      const card = panel.closest('.doc');
+      scrollToEl(card);
       card.classList.add('is-highlighted');
       setTimeout(() => card.classList.remove('is-highlighted'), 2000);
     }
@@ -650,16 +662,17 @@
         return;
       }
 
-      // Tarjeta general: «Lineamientos» / «Papelería» abren su lista (una a la vez)
+      // Botones que despliegan: protocolos de la categoría, o «Lineamientos» / «Papelería»
+      // dentro de un protocolo. En cada fila de botones se abre uno a la vez.
       const toggle = event.target.closest('.doc__toggle');
       if (toggle) {
-        const card = toggle.closest('.doc--general');
         const open = toggle.getAttribute('aria-expanded') !== 'true';
-        $$('.doc__toggle', card).forEach((btn) => {
+        $$(':scope > .doc__toggle', toggle.parentElement).forEach((btn) => {
           const show = btn === toggle && open;
           btn.setAttribute('aria-expanded', String(show));
           const panel = document.getElementById(btn.getAttribute('aria-controls'));
-          if (panel) panel.hidden = !show;
+          if (panel) panel.classList.toggle('is-open', show);
+          if (panel && btn.hasAttribute('data-proto')) state.abiertos[show ? 'add' : 'delete'](panel.dataset.id);
         });
         return;
       }
@@ -687,7 +700,7 @@
       }
     });
 
-    // Filtro de la lista de lineamientos (dentro de la tarjeta general)
+    // Filtro de las listas de lineamientos y papelería
     grid.addEventListener('input', (event) => {
       const input = event.target.closest('[data-panel-filter]');
       if (!input) return;
