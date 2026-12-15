@@ -1,6 +1,6 @@
 # Portal de Médicos — Clínica de Naranjo (CCSS)
 
-Portal interno para que el personal médico consulte protocolos, guías y tablas antes de la consulta,
+Portal interno para que el personal médico consulte protocolos, guías, lineamientos y fichas de investigación,
 con un panel de administración para gestionar el contenido.
 
 **Tecnologías:** Node.js, Express 5, EJS con `express-ejs-layouts`, SQLite (módulo nativo `node:sqlite`,
@@ -45,8 +45,21 @@ Desde el panel se gestiona todo lo que ve el médico; los cambios se publican al
 | Enlaces     | Crear, editar y eliminar los accesos de la página Enlaces                           |
 | Configuración | Tema de color del portal y del panel: Océano (predeterminado), Índigo, Grafito, Vino o Esmeralda, cada uno en tono claro, medio u oscuro |
 
-**Direcciones de documentos:** `https://…` (sitio externo), `/docs/archivo.pdf` (PDF guardado en
-`public/docs/`) o `#` (pendiente: el portal muestra "documento aún no cargado").
+**Tipos de documento** de un protocolo:
+
+| Tipo        | En la tarjeta                                                                  |
+| ----------- | ------------------------------------------------------------------------------ |
+| PDF         | El primero se abre con «Abrir guía»; los demás quedan como enlaces             |
+| Lineamiento | Botón «Lineamientos»: lista desplegable, agrupada y en orden alfabético         |
+| Papelería   | Botón «Papelería»: fichas de investigación y boletas                           |
+
+Un protocolo con lineamientos o papelería es una **tarjeta general**: ocupa toda la fila y muestra esos
+botones en lugar de «Abrir guía». En esas listas, el nombre `Dengue · Protocolo nacional…` se agrupa
+bajo «Dengue».
+
+**Direcciones de documentos:** `https://…` (sitio externo), `/docs/…` (archivo guardado en
+`public/docs/`) o `#` (pendiente: el portal muestra "documento aún no cargado"). Los PDF del portal
+se ven en una ventana dentro de la página (en celulares se abren aparte); los Word y Excel se descargan.
 
 **Seguridad:** contraseñas cifradas con scrypt, sesión de 8 horas guardada en SQLite, protección CSRF
 en todos los formularios y bloqueo de 15 minutos tras 5 intentos fallidos de acceso.
@@ -108,7 +121,7 @@ src/
 │   ├── init.js             Crea el esquema, migra bases anteriores, datos iniciales y administrador
 │   ├── session-store.js    Sesiones de express-session guardadas en SQLite
 │   ├── cli.js              Comandos db:init y db:reset
-│   └── seeds/              Datos iniciales (categorías, protocolos, enlaces)
+│   └── seeds/              Datos iniciales (categorías, protocolos, enlaces y documentos de epidemiología)
 ├── models/                 Consultas SQL por tabla (lectura y escritura)
 ├── controllers/
 │   ├── *.controller.js     Páginas del portal y API
@@ -126,11 +139,12 @@ src/
     └── admin/              login, resumen, cuenta, protocolos/, categorias/, enlaces/
 public/
 ├── css/                    base, themes (temas de color), components, layout, sections y admin
-├── js/                     main.js (portal), admin.js (panel) y motion.js (transiciones de avisos)
-├── img/                    Logo, favicons por tema e iconos de la app (app/)
+├── js/                     main.js (portal y visor de PDF), admin.js (panel) y motion.js (transiciones de avisos)
+├── img/                    Logos, favicon/ (uno por tema y tono) e iconos de la app (app/)
 ├── sw.js                   Service worker: app instalable y consulta sin conexión
 ├── offline.html            Página que se muestra sin conexión
-└── docs/                   PDFs de protocolos, infografías y tablas
+└── docs/                   Documentos que se sirven desde el portal
+    └── epidemiologia/      Lineamientos por enfermedad y fichas/ (fichas de investigación y boletas)
 data/                       portal.db y secreto de sesión (no se suben al repositorio)
 ```
 

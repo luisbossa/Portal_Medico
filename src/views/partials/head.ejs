@@ -5,7 +5,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="<%= temaInfo.muestra[0] %>">
 
-  <link rel="icon" href="<%= asset(`/img/favicon-${tema}.svg`) %>" type="image/svg+xml">
+  <link rel="icon" href="<%= asset(`/img/favicon/${tema}.svg`) %>" type="image/svg+xml">
   <%# App instalable (requiere HTTPS; ver README) %>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="<%= asset('/img/app/apple-touch-icon.png') %>">
@@ -39,7 +39,7 @@
         var root = document.documentElement;
         root.setAttribute('data-theme', data.tema);
         var icon = document.querySelector('link[rel="icon"]');
-        if (icon) icon.href = '/img/favicon-' + data.tema + '.svg';
+        if (icon) icon.href = '/img/favicon/' + data.tema + '.svg';
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta && data.color) meta.content = data.color;
       }

@@ -21,12 +21,7 @@
   // El scroll ocurre dentro del panel principal, no en la ventana
   const scroller = () => $('.shell') || document.scrollingElement;
 
-  const ICONOS_RECURSO = {
-    protocolo: 'i-file',
-    lineamiento: 'i-file',
-    papeleria: 'i-file'
-  };
-
+  // Tipos de documento (deben coincidir con TIPOS_RECURSO de src/config/catalogos.js)
   const TIPOS_RECURSO = {
     protocolo: 'PDF',
     lineamiento: 'Lineamiento',
@@ -47,8 +42,12 @@
     return m ? FORMATOS[m[1].toLowerCase()] || '' : '';
   };
 
-  // Documento PDF guardado en el portal (/docs/...)
-  const isPdf = (url) => /^\/docs\/.+\.pdf$/i.test(String(url).split(/[?#]/)[0]);
+  const alfabetico = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base', numeric: true });
+
+  const icon = (id, extra = '') =>
+    `<svg class="icon ${extra}" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
   /* ---------- Visor de PDF ----------
      Muestra el documento en una ventana dentro del portal, con botones para
@@ -91,11 +90,6 @@
       open
     };
   })();
-
-  const icon = (id, extra = '') =>
-    `<svg class="icon ${extra}" aria-hidden="true"><use href="#${id}"/></svg>`;
-
-  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
   function scrollToEl(el, block = 'start') {
     if (el) el.scrollIntoView({ behavior: scrollBehavior, block });
@@ -284,125 +278,101 @@
     }
 
     /* ---------- Tarjetas ---------- */
-    // Atributos de un enlace a documento ("#" = documento aún no cargado)
+    // Atributos de un enlace a documento ("#" = documento aún no cargado).
+    // PDF: se abre aparte (o en el visor, ver más abajo); Word y Excel: se descargan para llenarlos.
     function linkAttrs(r, tipo) {
       const url = r.url || '#';
-      const isPending = url === '#';
-      const external = !isPending && !url.startsWith('#');
-      const pdf = !isPending && isPdf(url);
-      const descarga = !isPending && !pdf && Boolean(formatoDe(url)); // Word / Excel: para llenar
+      const pendiente = url === '#';
+      const formato = pendiente ? '' : formatoDe(url);
+      const descarga = formato && formato !== 'PDF';
       return [
         `href="${escapeHTML(url)}"`,
         `data-tipo="${tipo}"`,
-        isPending ? 'data-pending' : '',
-        pdf ? 'data-pdf' : '',
-        descarga ? 'download' : '',
-        (external || pdf) && !descarga ? 'target="_blank" rel="noopener"' : ''
-      ].join(' ');
+        pendiente ? 'data-pending' : '',
+        formato === 'PDF' ? 'data-pdf' : '',
+        descarga ? 'download' : 'target="_blank" rel="noopener"'
+      ].filter(Boolean).join(' ');
     }
 
-    function resourceHTML(r) {
-      const tipo = ICONOS_RECURSO[r.tipo] ? r.tipo : 'protocolo';
-      const formato = formatoDe(r.url);
+    // Un documento de la lista; conFormato: etiqueta PDF / Word / Excel / Pendiente
+    function resourceHTML(r, conFormato = false) {
+      const tipo = TIPOS_RECURSO[r.tipo] ? r.tipo : 'protocolo';
       const pendiente = !r.url || r.url === '#';
-      const ayuda = pendiente ? 'Aún no se ha cargado'
-        : formato && formato !== 'PDF' ? `Descargar (${formato})` : TIPOS_RECURSO[tipo];
+      const formato = formatoDe(r.url);
+      const ayuda = pendiente ? 'Aún no se ha cargado' : formato && formato !== 'PDF' ? `Descargar (${formato})` : TIPOS_RECURSO[tipo];
+      const etiqueta = pendiente ? 'Pendiente' : formato;
       return `
         <li>
           <a ${linkAttrs(r, tipo)} title="${ayuda}">
-            <span class="doc__res-icon">${icon(ICONOS_RECURSO[tipo])}</span>
+            <span class="doc__res-icon">${icon('i-file')}</span>
             <span class="doc__res-text">${escapeHTML(r.texto)}</span>
-            ${r.conFormato && (formato || pendiente) ? `<span class="doc__fmt" data-fmt="${pendiente ? 'pendiente' : formato.toLowerCase()}">${pendiente ? 'Pendiente' : formato}</span>` : ''}
+            ${conFormato && etiqueta ? `<span class="doc__fmt" data-fmt="${etiqueta.toLowerCase()}">${etiqueta}</span>` : ''}
           </a>
         </li>`;
     }
 
-    // Orden de los documentos: en el orden de TIPOS_RECURSO
-    const ORDEN_TIPOS = Object.keys(TIPOS_RECURSO);
-    function sortResources(list = []) {
-      const rank = (r) => { const i = ORDEN_TIPOS.indexOf(r.tipo); return i < 0 ? ORDEN_TIPOS.length : i; };
-      return list.slice().sort((a, b) => rank(a) - rank(b));
-    }
-
-    // Tarjeta general (p. ej. enfermedades de declaración obligatoria): ocupa toda la fila
-    // y en vez de «Abrir guía» tiene dos botones que despliegan sus listas de documentos
-    function generalHTML(p, cat, fav) {
-      const recursos = p.recursos || [];
-      const paneles = [
-        { tipo: 'lineamiento', boton: 'Lineamientos', lista: recursos.filter((r) => r.tipo === 'lineamiento') },
-        { tipo: 'papeleria', boton: 'Papelería', lista: recursos.filter((r) => r.tipo === 'papeleria') }
-      ].filter((x) => x.lista.length);
-      const otros = sortResources(recursos.filter((r) => r.tipo !== 'lineamiento' && r.tipo !== 'papeleria'));
-      const pid = `p-${escapeHTML(p.id)}`;
-      return `
-        <article class="doc protocol doc--general" id="${pid}" data-id="${escapeHTML(p.id)}" data-categoria="${escapeHTML(p.categoria)}" data-color="${escapeHTML(cat.color || 'celeste')}">
-          <span class="doc__icon" aria-hidden="true">${icon(p.icono || cat.icono)}</span>
-          <div class="doc__body">
-            <p class="doc__meta">
-              <span class="doc__tag">${escapeHTML(cat.nombre)}</span>
-              <span>${plural(recursos.length, 'documento', 'documentos')}</span>
-              ${p.novedad ? `<span class="doc__new doc__new--${p.novedad}">${p.novedad === 'nuevo' ? 'Nuevo' : 'Actualizado'}</span>` : ''}
-            </p>
-            <h4 class="doc__title">${escapeHTML(p.titulo)}</h4>
-            ${otros.length ? `<ul class="doc__res" aria-label="Documentos de apoyo">${otros.map(resourceHTML).join('')}</ul>` : ''}
-            <div class="doc__toggles">
-              ${paneles.map((x) => `
-                <button type="button" class="doc__cta doc__toggle" aria-expanded="false" aria-controls="${pid}-${x.tipo}">
-                  ${x.boton} <span class="doc__toggle-n">${x.lista.length}</span> ${icon('i-chevron', 'doc__toggle-chev')}
-                </button>`).join('')}
-            </div>
-            ${paneles.map((x) => `
-              <div class="doc__panel" id="${pid}-${x.tipo}" hidden>
-                ${x.lista.length > 8 ? `
-                <label class="doc__filter">
-                  ${icon('i-search')}
-                  <span class="visually-hidden">Filtrar ${x.boton.toLowerCase()}</span>
-                  <input type="search" placeholder="Filtrar ${x.boton.toLowerCase()}… (p. ej. dengue, rabia)" autocomplete="off" data-panel-filter>
-                </label>` : ''}
-                <div class="doc__groups doc__groups--${x.tipo}">${panelGroupsHTML(x.lista)}</div>
-                <p class="doc__panel-empty" hidden>No hay documentos que coincidan.</p>
-              </div>`).join('')}
-          </div>
-          <button class="protocol__fav" type="button" aria-pressed="${fav}"
-            aria-label="${fav ? 'Quitar de favoritos' : 'Agregar a favoritos'}: ${escapeHTML(p.titulo)}">
-            ${icon('i-star')}
-          </button>
-        </article>`;
-    }
     // Lista de un panel: en orden alfabético y agrupada por enfermedad
-    // (el texto «Dengue · Protocolo…» se agrupa bajo «Dengue»)
-    const alfabetico = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base', numeric: true });
+    // (el texto «Dengue · Protocolo…» se agrupa bajo «Dengue»). Mismo nombre: primero el PDF.
     function panelGroupsHTML(lista) {
       const grupos = new Map();
       lista.forEach((r) => {
         const i = r.texto.indexOf(' · ');
         const grupo = i > 0 ? r.texto.slice(0, i) : '';
-        const nombre = i > 0 ? r.texto.slice(i + 3) : r.texto;
         if (!grupos.has(grupo)) grupos.set(grupo, []);
-        grupos.get(grupo).push({ ...r, nombre });
+        grupos.get(grupo).push({ ...r, texto: i > 0 ? r.texto.slice(i + 3) : r.texto });
       });
       return [...grupos.keys()].sort(alfabetico).map((grupo) => {
-        const docs = grupos.get(grupo).sort((a, b) => alfabetico(a.nombre, b.nombre) || alfabetico(formatoDe(b.url), formatoDe(a.url)));
+        const docs = grupos.get(grupo).sort((a, b) => alfabetico(a.texto, b.texto) || alfabetico(formatoDe(b.url), formatoDe(a.url)));
+        const filtro = normalize([grupo, ...docs.map((d) => d.texto)].join(' '));
         return `
-          <section class="doc__group" data-filter-text="${escapeHTML(normalize(grupo + ' ' + docs.map((d) => d.nombre).join(' ')))}">
+          <section class="doc__group" data-filter-text="${escapeHTML(filtro)}">
             ${grupo ? `<h5 class="doc__group-title">${escapeHTML(grupo)}</h5>` : ''}
-            <ul class="doc__panel-list">${docs.map((d) => resourceHTML({ ...d, texto: d.nombre, conFormato: true })).join('')}</ul>
+            <ul class="doc__panel-list">${docs.map((d) => resourceHTML(d, true)).join('')}</ul>
           </section>`;
       }).join('');
     }
 
-    const esGeneral = (p) => (p.recursos || []).some((r) => r.tipo === 'lineamiento' || r.tipo === 'papeleria');
+    // Botones que despliegan listas (tarjeta general, p. ej. declaración obligatoria)
+    const PANELES = [
+      { tipo: 'lineamiento', boton: 'Lineamientos' },
+      { tipo: 'papeleria', boton: 'Papelería' }
+    ];
+    function panelesHTML(pid, recursos) {
+      const paneles = PANELES
+        .map((x) => ({ ...x, lista: recursos.filter((r) => r.tipo === x.tipo) }))
+        .filter((x) => x.lista.length);
+      const botones = paneles.map((x) => `
+        <button type="button" class="doc__cta doc__toggle" aria-expanded="false" aria-controls="${pid}-${x.tipo}">
+          ${x.boton} <span class="doc__toggle-n">${x.lista.length}</span> ${icon('i-chevron', 'doc__toggle-chev')}
+        </button>`).join('');
+      const listas = paneles.map((x) => `
+        <div class="doc__panel" id="${pid}-${x.tipo}" hidden>
+          ${x.lista.length > 8 ? `
+          <label class="doc__filter">
+            ${icon('i-search')}
+            <span class="visually-hidden">Filtrar ${x.boton.toLowerCase()}</span>
+            <input type="search" placeholder="Filtrar ${x.boton.toLowerCase()}… (p. ej. dengue, rabia)" autocomplete="off" data-panel-filter>
+          </label>` : ''}
+          <div class="doc__groups doc__groups--${x.tipo}">${panelGroupsHTML(x.lista)}</div>
+          <p class="doc__panel-empty" hidden>No hay documentos que coincidan.</p>
+        </div>`).join('');
+      return `<div class="doc__toggles">${botones}</div>${listas}`;
+    }
 
-    // Tarjeta de un protocolo: categoría, título, documentos de apoyo y enlace a la guía
+    // Tarjeta de un protocolo: categoría, título, documentos de apoyo y enlace a la guía.
+    // Si tiene lineamientos o papelería es una tarjeta general: ocupa toda la fila y en vez
+    // de «Abrir guía» tiene botones que despliegan esas listas.
     function docHTML(p) {
       const cat = CATEGORIAS[p.categoria] || { nombre: '', icono: 'i-file' };
       const fav = state.favorites.has(p.id);
-      if (esGeneral(p)) return generalHTML(p, cat, fav);
       const recursos = p.recursos || [];
-      const guia = recursos.find((r) => r.tipo === 'protocolo');
-      const apoyo = sortResources(recursos.filter((r) => r !== guia));
+      const pid = `p-${escapeHTML(p.id)}`;
+      const general = recursos.some((r) => PANELES.some((x) => x.tipo === r.tipo));
+      const enPanel = (r) => PANELES.some((x) => x.tipo === r.tipo);
+      const guia = general ? null : recursos.find((r) => r.tipo === 'protocolo');
+      const apoyo = recursos.filter((r) => r !== guia && !enPanel(r));
       return `
-        <article class="doc protocol" id="p-${escapeHTML(p.id)}" data-id="${escapeHTML(p.id)}" data-categoria="${escapeHTML(p.categoria)}" data-color="${escapeHTML(cat.color || 'celeste')}">
+        <article class="doc protocol${general ? ' doc--general' : ''}" id="${pid}" data-id="${escapeHTML(p.id)}" data-categoria="${escapeHTML(p.categoria)}" data-color="${escapeHTML(cat.color || 'celeste')}">
           <span class="doc__icon" aria-hidden="true">${icon(p.icono || cat.icono)}</span>
           <div class="doc__body">
             <p class="doc__meta">
@@ -411,8 +381,9 @@
               ${p.novedad ? `<span class="doc__new doc__new--${p.novedad}">${p.novedad === 'nuevo' ? 'Nuevo' : 'Actualizado'}</span>` : ''}
             </p>
             <h4 class="doc__title">${escapeHTML(p.titulo)}</h4>
-            ${apoyo.length ? `<ul class="doc__res" aria-label="Documentos de apoyo">${apoyo.map(resourceHTML).join('')}</ul>` : ''}
+            ${apoyo.length ? `<ul class="doc__res" aria-label="Documentos de apoyo">${apoyo.map((r) => resourceHTML(r)).join('')}</ul>` : ''}
             ${guia ? `<a class="doc__cta" ${linkAttrs(guia, 'protocolo')} title="${escapeHTML(guia.texto)}">Abrir guía ${icon('i-arrow-ur')}</a>` : ''}
+            ${general ? panelesHTML(pid, recursos) : ''}
           </div>
           <button class="protocol__fav" type="button" aria-pressed="${fav}"
             aria-label="${fav ? 'Quitar de favoritos' : 'Agregar a favoritos'}: ${escapeHTML(p.titulo)}">

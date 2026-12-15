@@ -70,7 +70,8 @@ const COLORES = [
   { id: 'azul', nombre: 'Azul' }
 ];
 
-// Tipos de documento de un protocolo
+// Tipos de documento de un protocolo (deben coincidir con el CHECK de recursos en db/schema.sql
+// y con TIPOS_RECURSO de public/js/main.js)
 const TIPOS_RECURSO = [
   { id: 'protocolo', nombre: 'PDF' }, // el primer PDF de cada protocolo es el que abre «Abrir guía»
   // Tarjeta general (p. ej. enfermedades de declaración obligatoria): en vez de «Abrir guía»

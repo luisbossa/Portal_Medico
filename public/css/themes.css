@@ -276,6 +276,9 @@
 }
 :root[data-mode="dark"] .doc__tag,
 :root[data-mode="dark"] .chip { color: color-mix(in srgb, var(--tag-fg, var(--c-primary)) 45%, #fff); }
+/* Formato de archivo (Word / Excel) legible sobre fondo oscuro */
+:root[data-mode="dark"] .doc__fmt[data-fmt="word"]  { color: #8fb3ee; }
+:root[data-mode="dark"] .doc__fmt[data-fmt="excel"] { color: #7fd1a4; }
 
 /* Ventanas (acceso y confirmación): en oscuro se separan del fondo con una
    superficie más clara, borde visible, una línea del color del tema arriba

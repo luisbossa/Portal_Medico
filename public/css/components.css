@@ -445,7 +445,7 @@
   .login-modal__card.is-shaking { animation: none; }
 }
 
-/* ---------- Tarjetas en dos columnas ---------- */
+/* ---------- Tarjetas en dos y tres columnas ---------- */
 /* Desde tablet las tarjetas se acomodan de dos en dos, con la misma altura
    por fila y el botón "Abrir guía" alineado al pie. */
 @media (min-width: 768px) {
@@ -459,6 +459,10 @@
   .doc__cta { align-self: flex-start; margin-top: auto; }
   .doc__res { gap: .3rem 1.1rem; }
   .doc__icon { width: 112px; height: 112px; right: -28px; }
+}
+/* Pantallas anchas: tres columnas para aprovechar el ancho */
+@media (min-width: 1600px) {
+  .doc-group__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ---------- Ventana de acceso: estilo sobrio ----------
@@ -545,16 +549,15 @@
   .login-modal__head { margin: 0 -1.25rem .25rem; padding: 0 3.25rem 1.1rem 1.25rem; }
 }
 
-/* Pantallas anchas: tres columnas de tarjetas para aprovechar el ancho */
-@media (min-width: 1600px) {
-  .doc-group__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-/* ---------- Tarjeta general (enfermedades de declaración obligatoria) ----------
-   Ocupa toda la fila, antes de las demás tarjetas de la categoría. Los botones
-   «Lineamientos» y «Papelería» despliegan su lista de documentos debajo. */
+/* ==========================================================================
+   TARJETA GENERAL (p. ej. enfermedades de declaración obligatoria)
+   Ocupa toda la fila. Los botones «Lineamientos» y «Papelería» despliegan
+   debajo su lista: agrupada por enfermedad, en orden alfabético y con filtro.
+   ========================================================================== */
 .doc--general { grid-column: 1 / -1; }
 .doc--general .doc__body { max-width: none; }
+
+/* Botones que despliegan las listas */
 .doc__toggles { display: flex; flex-wrap: wrap; gap: .6rem; }
 .doc__toggle { cursor: pointer; font: inherit; font-size: .92rem; font-weight: 600; }
 .doc__toggle-n {
@@ -567,56 +570,14 @@
   font-weight: 700;
   text-align: center;
 }
-.doc__toggle .doc__toggle-chev { transform: rotate(90deg); }
+/* La flecha apunta abajo (cerrado) o arriba (abierto); no se desplaza como la de «Abrir guía» */
+.doc__toggle .doc__toggle-chev,
 .doc__toggle:hover .doc__toggle-chev { transform: rotate(90deg); }
 .doc__toggle[aria-expanded="true"] { border-color: var(--tag-fg); background: var(--tag-bg); color: var(--tag-fg); }
 .doc__toggle[aria-expanded="true"] .doc__toggle-chev { transform: rotate(-90deg); }
 
 .doc__panel { margin-top: 1.1rem; animation: doc-panel-in .25s var(--ease); }
-.doc__panel-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: .5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.doc__panel-list a {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  height: 100%;
-  padding: .7rem .9rem;
-  border: 1px solid var(--c-border);
-  border-radius: 10px;
-  background: var(--c-surface);
-  color: var(--c-text);
-  font-size: .92rem;
-  line-height: 1.4;
-  transition: border-color .15s ease, color .15s ease;
-}
-.doc__panel-list a:hover { border-color: var(--tag-fg); color: var(--c-ink); }
-.doc__panel-list a:hover .doc__res-icon { color: var(--tag-fg); }
 @keyframes doc-panel-in { from { opacity: 0; transform: translateY(-4px); } }
-@media (prefers-reduced-motion: reduce) { .doc__panel { animation: none; } }
-
-/* Lista agrupada por enfermedad (orden alfabético), en columnas */
-.doc__groups { columns: 300px 3; column-gap: 1.75rem; }
-.doc__group { break-inside: avoid; padding-bottom: 1.1rem; }
-.doc__group[hidden] { display: none; }
-.doc__group-title {
-  margin: 0 0 .45rem;
-  padding-bottom: .35rem;
-  border-bottom: 1px solid var(--c-border);
-  color: var(--tag-fg);
-  font-size: .78rem;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-.doc__groups .doc__panel-list { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
-.doc__groups .doc__panel-list a { padding: .55rem .75rem; font-size: .88rem; }
-.doc__panel-empty { margin: .5rem 0 0; color: var(--c-muted); font-size: .9rem; }
 
 /* Filtro de la lista */
 .doc__filter {
@@ -642,8 +603,75 @@
   font-size: .9rem;
 }
 .doc__filter input:focus { outline: none; }
+.doc__panel-empty { margin: .5rem 0 0; color: var(--c-muted); font-size: .9rem; }
 
-/* ---------- Visor de PDF ---------- */
+/* Grupos por enfermedad, repartidos en columnas */
+.doc__groups { columns: 300px 3; column-gap: 1.75rem; }
+.doc__group { break-inside: avoid; padding-bottom: 1.1rem; }
+.doc__group[hidden] { display: none; }
+.doc__group-title {
+  margin: 0 0 .45rem;
+  padding-bottom: .35rem;
+  border-bottom: 1px solid var(--c-border);
+  color: var(--tag-fg);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+/* Papelería: pocos grupos con varios documentos → cada grupo a lo ancho,
+   con sus documentos en columnas */
+.doc__groups--papeleria { columns: auto; }
+
+/* Documentos de cada grupo */
+.doc__panel-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc__groups--papeleria .doc__panel-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.doc__panel-list a {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  height: 100%;
+  padding: .55rem .75rem;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-size: .88rem;
+  line-height: 1.4;
+  transition: border-color .15s ease, color .15s ease;
+}
+.doc__panel-list a:hover { border-color: var(--tag-fg); color: var(--c-ink); }
+.doc__panel-list a:hover .doc__res-icon { color: var(--tag-fg); }
+.doc__panel-list a[data-pending] { color: var(--c-muted); }
+
+/* Formato del archivo: PDF se ve en el portal; Word y Excel se descargan para llenarlos */
+.doc__fmt {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: .1rem .45rem;
+  border: 1px solid var(--c-border);
+  border-radius: 5px;
+  color: var(--c-muted);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.doc__fmt[data-fmt="word"]  { border-color: color-mix(in srgb, #2b579a 35%, var(--c-border)); color: #2b579a; }
+.doc__fmt[data-fmt="excel"] { border-color: color-mix(in srgb, #217346 35%, var(--c-border)); color: #217346; }
+.doc__fmt[data-fmt="pendiente"] { border-style: dashed; }
+
+/* ==========================================================================
+   VISOR DE PDF
+   Ventana con el documento y botones para abrirlo aparte o descargarlo.
+   ========================================================================== */
 .pdf-viewer {
   width: min(1100px, calc(100% - 2rem));
   height: calc(100% - 2rem);
@@ -714,30 +742,8 @@
 }
 .pdf-viewer__close:hover { background: var(--c-shell); color: var(--c-ink); }
 .pdf-viewer__frame { flex: 1; width: 100%; border: 0; background: #525659; }
-@media (prefers-reduced-motion: reduce) { .pdf-viewer[open] { animation: none; } }
 
-/* Formato del archivo en las listas de la tarjeta general: PDF se ve en el portal,
-   Word y Excel se descargan para llenarlos */
-.doc__fmt {
-  flex-shrink: 0;
-  margin-left: auto;
-  padding: .1rem .45rem;
-  border: 1px solid var(--c-border);
-  border-radius: 5px;
-  color: var(--c-muted);
-  font-size: .68rem;
-  font-weight: 700;
-  letter-spacing: .03em;
-  text-transform: uppercase;
+@media (prefers-reduced-motion: reduce) {
+  .doc__panel,
+  .pdf-viewer[open] { animation: none; }
 }
-.doc__fmt[data-fmt="word"]  { border-color: color-mix(in srgb, #2b579a 35%, var(--c-border)); color: #2b579a; }
-.doc__fmt[data-fmt="excel"] { border-color: color-mix(in srgb, #217346 35%, var(--c-border)); color: #217346; }
-.doc__fmt[data-fmt="pendiente"] { border-style: dashed; }
-.doc__panel-list a[data-pending] { color: var(--c-muted); }
-
-/* Papelería: pocos grupos con varios documentos → cada grupo a lo ancho,
-   con sus documentos en columnas */
-.doc__groups--papeleria { columns: auto; }
-.doc__groups--papeleria .doc__panel-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-:root[data-mode="dark"] .doc__fmt[data-fmt="word"]  { color: #8fb3ee; }
-:root[data-mode="dark"] .doc__fmt[data-fmt="excel"] { color: #7fd1a4; }
