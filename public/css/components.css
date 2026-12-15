@@ -149,7 +149,7 @@
   font-size: .85rem;
   color: var(--c-text);
 }
-/* Etiqueta de categoría: sobria, con borde fino y un punto del color de la categoría */
+/* Etiqueta de categoría: sobria, con borde fino del color de la categoría */
 .doc__tag {
   display: inline-flex;
   align-items: center;
@@ -162,13 +162,6 @@
   font-size: .74rem;
   font-weight: 600;
   letter-spacing: .01em;
-}
-.doc__tag::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--tag-fg);
 }
 /* Novedades: «Nuevo» (relleno) y «Actualizado» (contorno), con el acento del tema */
 .doc__new {
