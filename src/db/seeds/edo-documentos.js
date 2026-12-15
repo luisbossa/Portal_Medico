@@ -68,9 +68,24 @@ const lineamientos = [
   ['Zika · Lineamientos nacionales de atención de embarazadas con zika', `${D}/zika/lineamientos-embarazadas-zika.pdf`]
 ];
 
+// Papelería: fichas de investigación epidemiológica (FIE) y boletas de INCIENSA.
+// Origen: carpetas «Fichas Investigaciones» y TOSFERINA. Los Word y Excel se descargan
+// para llenarlos; los PDF se pueden ver en el portal.
+const F = `${D}/fichas`;
 const papeleria = [
-  ['Tos ferina · Ficha de investigación de tos ferina', `${D}/tosferina/ficha-investigacion-tosferina.pdf`],
-  ['INCIENSA · Boleta R-85', '#'] // pendiente: aún no está en la carpeta
+  ['Fichas de investigación · Dengue', `${F}/fie-dengue.pdf`],
+  ['Fichas de investigación · Enfermedades raras', `${F}/fie-enfermedades-raras.docx`],
+  ['Fichas de investigación · Hepatitis', `${F}/fie-hepatitis.pdf`],
+  ['Fichas de investigación · Intoxicación por metanol', `${F}/fie-intoxicacion-metanol.docx`],
+  ['Fichas de investigación · Leptospirosis', `${F}/fie-leptospirosis.pdf`],
+  ['Fichas de investigación · Sarampión, rubéola y varicela', `${F}/fie-sarampion-rubeola-varicela.docx`],
+  ['Fichas de investigación · Sarampión, rubéola y varicela (vigilancia de inmunoprevenibles)', `${F}/fie-sarampion-rubeola-varicela-inmunoprevenibles.pdf`],
+  ['Fichas de investigación · Síndrome neuromeníngeo, neumonía, IRAG, tos ferina y EDA grave', `${F}/fie-neuromeningeo-neumonia-irag-tosferina-eda.pdf`],
+  ['Fichas de investigación · Tos ferina', `${D}/tosferina/ficha-investigacion-tosferina.pdf`],
+  ['Fichas de investigación · Tos ferina', `${F}/fie-tosferina.xlsx`],
+  ['Fichas de investigación · Viruela símica (versión 4)', `${F}/fie-viruela-simica-v4.pdf`],
+  ['Boletas INCIENSA · R-157: notificación obligatoria de enfermedades raras', `${F}/inciensa-r157-enfermedades-raras.docx`],
+  ['Boletas INCIENSA · R-85', '#'] // pendiente: aún no está en ninguna carpeta
 ];
 
 module.exports = [

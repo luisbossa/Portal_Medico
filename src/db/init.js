@@ -137,6 +137,23 @@ function cargarDocumentosEdo(db, baseNueva) {
   });
 }
 
+// Papelería de la tarjeta de declaración obligatoria: fichas de investigación y
+// boletas de INCIENSA (carpeta «Fichas Investigaciones»). Se cargan una sola vez.
+function cargarPapeleriaEdo(db, baseNueva) {
+  if (db.prepare("SELECT 1 FROM ajustes WHERE clave = 'edo_papeleria_v1'").get()) return;
+  const papeleria = require('./seeds/edo-documentos').filter((r) => r.tipo === 'papeleria');
+  transaction((conn) => {
+    if (!baseNueva && conn.prepare("SELECT 1 FROM protocolos WHERE id = 'edo'").get()) {
+      conn.prepare("DELETE FROM recursos WHERE protocolo_id = 'edo' AND tipo = 'papeleria'").run();
+      const desde = conn.prepare("SELECT COALESCE(MAX(orden), 0) AS n FROM recursos WHERE protocolo_id = 'edo'").get().n;
+      const insert = conn.prepare('INSERT INTO recursos (protocolo_id, tipo, texto, url, orden) VALUES (?, ?, ?, ?, ?)');
+      papeleria.forEach((r, i) => insert.run('edo', r.tipo, r.texto, r.url, desde + i + 1));
+      conn.prepare("UPDATE protocolos SET actualizado = datetime('now') WHERE id = 'edo'").run();
+    }
+    conn.prepare("INSERT INTO ajustes (clave, valor) VALUES ('edo_papeleria_v1', '1')").run();
+  });
+}
+
 function agregarEdo(db) {
   if (db.prepare("SELECT 1 FROM ajustes WHERE clave = 'edo_agregado'").get()) return;
   const edo = protocolosIniciales.find((p) => p.id === 'edo');
@@ -198,6 +215,7 @@ function initDb({ reset = false } = {}) {
   ordenDesdeUno(db); // después de los datos iniciales: en una base nueva ya nacen desde 1
   agregarEdo(db);    // en una base nueva ya viene en los datos iniciales: solo deja la marca
   cargarDocumentosEdo(db, Boolean(seeded)); // base nueva: ya los trae, solo deja la marca
+  cargarPapeleriaEdo(db, Boolean(seeded));
 
   return { seeded, adminCreated };
 }

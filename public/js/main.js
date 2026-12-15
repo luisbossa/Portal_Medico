@@ -40,6 +40,13 @@
   const escapeHTML = (text) =>
     String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  // Formato de un archivo guardado en el portal (/docs/...): PDF, Word o Excel
+  const FORMATOS = { pdf: 'PDF', doc: 'Word', docx: 'Word', xls: 'Excel', xlsx: 'Excel' };
+  const formatoDe = (url) => {
+    const m = /^\/docs\/.+\.([a-z0-9]+)$/i.exec(String(url).split(/[?#]/)[0]);
+    return m ? FORMATOS[m[1].toLowerCase()] || '' : '';
+  };
+
   // Documento PDF guardado en el portal (/docs/...)
   const isPdf = (url) => /^\/docs\/.+\.pdf$/i.test(String(url).split(/[?#]/)[0]);
 
@@ -283,22 +290,29 @@
       const isPending = url === '#';
       const external = !isPending && !url.startsWith('#');
       const pdf = !isPending && isPdf(url);
+      const descarga = !isPending && !pdf && Boolean(formatoDe(url)); // Word / Excel: para llenar
       return [
         `href="${escapeHTML(url)}"`,
         `data-tipo="${tipo}"`,
         isPending ? 'data-pending' : '',
         pdf ? 'data-pdf' : '',
-        external || pdf ? 'target="_blank" rel="noopener"' : ''
+        descarga ? 'download' : '',
+        (external || pdf) && !descarga ? 'target="_blank" rel="noopener"' : ''
       ].join(' ');
     }
 
     function resourceHTML(r) {
       const tipo = ICONOS_RECURSO[r.tipo] ? r.tipo : 'protocolo';
+      const formato = formatoDe(r.url);
+      const pendiente = !r.url || r.url === '#';
+      const ayuda = pendiente ? 'Aún no se ha cargado'
+        : formato && formato !== 'PDF' ? `Descargar (${formato})` : TIPOS_RECURSO[tipo];
       return `
         <li>
-          <a ${linkAttrs(r, tipo)} title="${TIPOS_RECURSO[tipo]}">
+          <a ${linkAttrs(r, tipo)} title="${ayuda}">
             <span class="doc__res-icon">${icon(ICONOS_RECURSO[tipo])}</span>
             <span class="doc__res-text">${escapeHTML(r.texto)}</span>
+            ${r.conFormato && (formato || pendiente) ? `<span class="doc__fmt" data-fmt="${pendiente ? 'pendiente' : formato.toLowerCase()}">${pendiente ? 'Pendiente' : formato}</span>` : ''}
           </a>
         </li>`;
     }
@@ -345,7 +359,7 @@
                   <span class="visually-hidden">Filtrar ${x.boton.toLowerCase()}</span>
                   <input type="search" placeholder="Filtrar ${x.boton.toLowerCase()}… (p. ej. dengue, rabia)" autocomplete="off" data-panel-filter>
                 </label>` : ''}
-                <div class="doc__groups">${panelGroupsHTML(x.lista)}</div>
+                <div class="doc__groups doc__groups--${x.tipo}">${panelGroupsHTML(x.lista)}</div>
                 <p class="doc__panel-empty" hidden>No hay documentos que coincidan.</p>
               </div>`).join('')}
           </div>
@@ -368,11 +382,11 @@
         grupos.get(grupo).push({ ...r, nombre });
       });
       return [...grupos.keys()].sort(alfabetico).map((grupo) => {
-        const docs = grupos.get(grupo).sort((a, b) => alfabetico(a.nombre, b.nombre));
+        const docs = grupos.get(grupo).sort((a, b) => alfabetico(a.nombre, b.nombre) || alfabetico(formatoDe(b.url), formatoDe(a.url)));
         return `
           <section class="doc__group" data-filter-text="${escapeHTML(normalize(grupo + ' ' + docs.map((d) => d.nombre).join(' ')))}">
             ${grupo ? `<h5 class="doc__group-title">${escapeHTML(grupo)}</h5>` : ''}
-            <ul class="doc__panel-list">${docs.map((d) => resourceHTML({ ...d, texto: d.nombre })).join('')}</ul>
+            <ul class="doc__panel-list">${docs.map((d) => resourceHTML({ ...d, texto: d.nombre, conFormato: true })).join('')}</ul>
           </section>`;
       }).join('');
     }
