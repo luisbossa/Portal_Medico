@@ -401,7 +401,6 @@
       const botones = items.map((p) => `
         <button type="button" class="doc__cta doc__toggle" data-proto aria-expanded="${p.id === abierto}" aria-controls="p-${escapeHTML(p.id)}">
           ${escapeHTML(p.titulo)}
-          ${p.novedad ? `<span class="doc__toggle-dot" title="${p.novedad === 'nuevo' ? 'Nuevo' : 'Actualizado'}"></span>` : ''}
           ${nDocs(p) > 1 ? `<span class="doc__toggle-n" title="${plural(nDocs(p), 'documento', 'documentos')}">${nDocs(p)}</span>` : ''}
           ${icon('i-chevron', 'doc__toggle-chev')}
         </button>`).join('');
